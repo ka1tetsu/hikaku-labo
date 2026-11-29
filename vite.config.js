@@ -39,6 +39,7 @@ export default defineConfig({
         en: fileURLToPath(new URL('./en/index.html', import.meta.url)),
         'en-systeme-io-vs-thinkific': fileURLToPath(new URL('./en/systeme-io-vs-thinkific/index.html', import.meta.url)),
         'guide-shinkansen-reservation': fileURLToPath(new URL('./guides/shinkansen-reservation/index.html', import.meta.url)),
+        'guide-index': fileURLToPath(new URL('./guides/index.html', import.meta.url)),
       },
     },
   },
