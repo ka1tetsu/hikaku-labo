@@ -29,6 +29,16 @@ test('guides index links to every published guide', () => {
   assert.ok(html.includes('href="/life/"'), 'index -> life hub');
 });
 
+test('every static guide footer links back to the guides index', () => {
+  // Static guides carry their own hardcoded footer (they do not use SiteFooter.jsx),
+  // so the index link must be present in each guide file, including the index itself.
+  for (const path of GUIDE_PATHS) {
+    const guideHtml = content(`guides/${path.slice('/guides/'.length, -1)}/index.html`);
+    assert.ok(guideHtml.includes('<a href="/guides/">選び方ガイド一覧</a>'), path + ' footer must link to the guides index');
+  }
+  assert.ok(html.includes('<a href="/guides/">選び方ガイド一覧</a>'), 'index footer must link to itself');
+});
+
 test('guides index has its own page ID so views are measured', () => {
   assert.equal(pageId('/guides/'), 'guide-index');
   assert.equal(validViewEvent({ event: 'view', page: 'guide-index' }), true);
