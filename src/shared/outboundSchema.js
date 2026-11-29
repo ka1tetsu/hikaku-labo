@@ -30,7 +30,7 @@ export function validOutboundEvent(body) {
 export const PAGE_IDS = Object.freeze({
   '/about/': 'about', '/editorial-policy/': 'editorial-policy', '/privacy/': 'privacy',
   '/': 'home', '/compare/': 'compare', '/tools/': 'tools', '/securities/': 'securities', '/life/': 'life', '/sim/': 'sim', '/hikari/': 'hikari',
-  '/card/': 'card', '/hoken/': 'hoken', '/travel/': 'travel', '/guides/travel-budget/': 'guide-travel-budget', '/guides/travel-total-cost/': 'guide-travel-total-cost', '/guides/website-tools/': 'guide-website-tools',
+  '/card/': 'card', '/hoken/': 'hoken', '/travel/': 'travel', '/guides/': 'guide-index', '/guides/travel-budget/': 'guide-travel-budget', '/guides/travel-total-cost/': 'guide-travel-total-cost', '/guides/website-tools/': 'guide-website-tools',
   '/guides/hotel-cancellation/': 'guide-hotel-cancellation', '/guides/lodging-tax/': 'guide-lodging-tax', '/guides/long-weekends/': 'guide-long-weekends',
   '/guides/expressway-holiday/': 'guide-expressway-holiday',
   '/guides/sim-guide/': 'guide-sim-guide', '/guides/hikari-guide/': 'guide-hikari-guide', '/guides/card-guide/': 'guide-card-guide',
