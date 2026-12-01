@@ -4,17 +4,19 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>パソコンの選び方｜失敗しないための比較ポイント | 比較ラボ</title>
-<meta name="description" content="ノートパソコンの選び方を用途別に解説。事務作業・動画編集・ゲームで必要になるCPU・メモリ・ストレージの目安をまとめました。" />
+<meta name="description" content="ノートパソコンの選び方を用途別に解説。事務作業・動画編集・ゲームで必要になるCPU・メモリ・ストレージの目安と、よくある失敗、用語をまとめました。" />
 <link rel="canonical" href="https://hikaku-labo.vercel.app/guide/pc/" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="比較ラボ" />
 <meta property="og:title" content="パソコンの選び方｜失敗しないための比較ポイント | 比較ラボ" />
-<meta property="og:description" content="ノートパソコンの選び方を用途別に解説。事務作業・動画編集・ゲームで必要になるCPU・メモリ・ストレージの目安をまとめました。" />
+<meta property="og:description" content="ノートパソコンの選び方を用途別に解説。事務作業・動画編集・ゲームで必要になるCPU・メモリ・ストレージの目安と、よくある失敗、用語をまとめました。" />
 <meta property="og:url" content="https://hikaku-labo.vercel.app/guide/pc/" />
 <meta property="og:locale" content="ja_JP" />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"トップ","item":"https://hikaku-labo.vercel.app/"},{"@type":"ListItem","position":2,"name":"購買ガイド","item":"https://hikaku-labo.vercel.app/guide/"},{"@type":"ListItem","position":3,"name":"パソコンの選び方","item":"https://hikaku-labo.vercel.app/guide/pc/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"メモリ8GBでも足りますか？","acceptedAnswer":{"@type":"Answer","text":"文書作成やWeb閲覧が中心なら足りることが多いです。ただしブラウザのタブを大量に開く、画像編集をする、オンライン会議をしながら他の作業をするといった使い方では不足を感じやすく、16GBに余裕があります。"}},{"@type":"Question","name":"SSDとHDDはどちらを選ぶべきですか？","acceptedAnswer":{"@type":"Answer","text":"起動や読み込みの速さが体感に直結するため、基本はSSDです。大量のデータを安く保存したい場合に限り、外付けHDDを併用する方法があります。"}},{"@type":"Question","name":"中古やアウトレットは選択肢になりますか？","acceptedAnswer":{"@type":"Answer","text":"価格は抑えられますが、バッテリーの劣化状況や保証の有無が機体ごとに異なります。保証期間と返品条件を確認できる販売元を選ぶと安心です。"}},{"@type":"Question","name":"WindowsとMacのどちらを選べばよいですか？","acceptedAnswer":{"@type":"Answer","text":"使いたいソフトが動作するかで決めるのが確実です。職場や学校で指定がある場合や、特定の業務ソフトを使う場合は対応状況を先に確認してください。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"パソコンの選び方｜失敗しないための比較ポイント | 比較ラボ","description":"ノートパソコンの選び方を用途別に解説。事務作業・動画編集・ゲームで必要になるCPU・メモリ・ストレージの目安と、よくある失敗、用語をまとめました。","inLanguage":"ja","dateModified":"2026-12-01","mainEntityOfPage":{"@type":"WebPage","@id":"https://hikaku-labo.vercel.app/guide/pc/"},"publisher":{"@type":"Organization","name":"比較ラボ","url":"https://hikaku-labo.vercel.app/"}}</script>
 <style>
 :root{--primary:#bf0000;--text:#222;--sub:#555;--border:#ddd;--bg:#f4f4f4}
 *{box-sizing:border-box}
@@ -42,6 +44,16 @@ footer{background:#333;color:#ccc;padding:20px 0;font-size:.8rem}
 footer .inner{max-width:980px;margin:0 auto;padding:0 16px}
 footer a{color:#9cf}
 .overflow{overflow-x:auto}
+.updated{font-size:.78rem;color:#888;margin:0 0 14px}
+.toc{background:#fafafa;border:1px solid var(--border);border-radius:4px;padding:12px 16px;font-size:.88rem}
+.toc ol{margin:6px 0 0;padding-left:20px}
+.steps{padding-left:20px}
+.steps li{margin-bottom:12px}
+.mistakes{padding-left:20px}
+.mistakes li{margin-bottom:12px}
+.faq details{border:1px solid var(--border);border-radius:4px;padding:10px 14px;margin-bottom:8px;background:#fff}
+.faq summary{cursor:pointer;font-weight:700;font-size:.92rem}
+.faq p{margin:10px 0 0;font-size:.9rem;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -51,22 +63,67 @@ footer a{color:#9cf}
 
 <article class="card">
 <h1>パソコンの選び方｜失敗しないための比較ポイント</h1>
-<p class="lead">ノートパソコンの選び方を用途別に解説。事務作業・動画編集・ゲームで必要になるCPU・メモリ・ストレージの目安をまとめました。</p>
-<p>パソコンは「用途に対して足りているか」で選ぶのが最短です。スペック表の数字よりも、やりたいことに必要な水準を押さえましょう。</p>
+<p class="lead">ノートパソコンの選び方を用途別に解説。事務作業・動画編集・ゲームで必要になるCPU・メモリ・ストレージの目安と、よくある失敗、用語をまとめました。</p>
+<p class="updated">最終更新: 2026-12-01</p>
+<p>パソコンは「用途に対して足りているか」で選ぶのが最短です。スペック表の数字を比べる前に、やりたいことに必要な水準を把握しておくと迷いが減ります。</p>
 
-<h2>用途・予算別の目安</h2>
+<nav class="toc"><strong>目次</strong>
+<ol>
+<li><a href="#steps">選び方の手順</a></li>
+<li><a href="#target">用途・予算別の目安</a></li>
+<li><a href="#points">購入前に確認したい項目</a></li>
+<li><a href="#mistakes">よくある失敗</a></li>
+<li><a href="#faq">よくある質問</a></li>
+<li><a href="#glossary">用語解説</a></li>
+<li><a href="#compare">価格を比較する</a></li>
+</ol></nav>
+
+<h2 id="steps">選び方の手順</h2>
+<ol class="steps">
+<li><strong>① 用途を具体的に書き出す</strong><br>文書作成が中心か、写真や動画を編集するか、ゲームをするか。用途が決まればスペックの目安も決まります。</li>
+<li><strong>② メモリとストレージを決める</strong><br>この2つは後から変更できない機種が増えています。購入時点で余裕を持たせるのが安全です。</li>
+<li><strong>③ 画面サイズと重量を決める</strong><br>持ち運ぶなら重量とサイズが最優先です。据え置き中心なら画面の大きさを優先できます。</li>
+<li><strong>④ OSを決める</strong><br>WindowsとmacOSで使えるソフトや操作感が異なります。職場や学校で指定がある場合はそれに合わせます。</li>
+<li><strong>⑤ 周辺機器との接続を確認する</strong><br>手持ちのモニター・外付けドライブ・SDカードを使う予定があるなら、必要な端子が搭載されているかを確認します。</li>
+</ol>
+
+<h2 id="target">用途・予算別の目安</h2>
 <div class="overflow"><table>
 <thead><tr><th>目安</th><th>選び方のポイント</th></tr></thead>
 <tbody><tr><th>文書作成・Web閲覧</th><td>CPUは廉価帯でも十分。メモリ8GB、SSD256GB以上が快適さの下限です。</td></tr><tr><th>オフィス業務・複数タブ</th><td>メモリ16GBを推奨。タブやアプリを多数開いても動作が重くなりにくくなります。</td></tr><tr><th>写真・動画編集</th><td>CPU性能とメモリ16〜32GB、SSD512GB以上。書き出し時間に直結します。</td></tr><tr><th>PCゲーム</th><td>独立GPU搭載機が前提。メモリ16GB以上、ストレージも容量に余裕を持たせましょう。</td></tr></tbody>
 </table></div>
 
-<h2>購入前に確認したい項目</h2>
-<h3>メモリ</h3><p>後から増設できない機種が増えています。購入時点で余裕を持たせるのが安全です。</p>
-<h3>ストレージ</h3><p>SSDが基本。容量は写真・動画の保存量から逆算しましょう。</p>
-<h3>重量</h3><p>持ち運ぶなら1.3kg以下が目安。据え置き中心なら重量より画面サイズを優先できます。</p>
-<h3>画面</h3><p>作業効率を重視するなら解像度と縦の広さが効きます。長時間使うなら映り込みの少ない非光沢も選択肢です。</p>
+<h2 id="points">購入前に確認したい項目</h2>
+<h3>メモリ</h3><p>同時に扱える作業量に影響します。後から増設できない機種が増えているため、購入時点で余裕を持たせるのが安全です。ブラウザのタブを多く開く使い方でも消費します。</p>
+<h3>ストレージ</h3><p>SSDが基本です。eMMCは安価ですが速度と容量で劣ります。容量は保存する写真・動画の量から逆算しましょう。</p>
+<h3>CPU</h3><p>世代と型番で性能が大きく変わります。同じブランド名でも世代が古いと性能が落ちるため、型番まで確認するのが確実です。</p>
+<h3>GPU</h3><p>動画編集やゲームでは独立GPUの有無が体感差になります。事務作業中心なら内蔵GPUで足ります。</p>
+<h3>重量とバッテリー</h3><p>持ち運ぶなら1.3kg以下が目安です。外で使う時間が長いならバッテリー駆動時間も確認しましょう。</p>
+<h3>画面</h3><p>解像度が高く縦に広いほど作業効率が上がります。長時間使うなら映り込みの少ない非光沢も選択肢です。</p>
 
-<h2>実際の価格を比較する</h2>
+<h2 id="mistakes">よくある失敗</h2>
+<ul class="mistakes">
+<li><strong>メモリを最小構成で買ってしまう</strong><br>増設できない機種では後から対処できません。少し予算を足して余裕を持たせる方が長く使えます。</li>
+<li><strong>価格だけでeMMC搭載機を選ぶ</strong><br>動作が遅く感じられ、容量も不足しやすいです。用途が軽作業に限られるか確認しましょう。</li>
+<li><strong>重量を確認せず持ち運び用に買う</strong><br>数百グラムの差が毎日の負担になります。実機を持って確認するのが確実です。</li>
+<li><strong>オフィスソフトが別売りだと気づかない</strong><br>同梱されない機種もあります。必要なら総額に含めて比較しましょう。</li>
+</ul>
+
+<h2 id="faq">よくある質問</h2>
+<div class="faq">
+<details><summary>メモリ8GBでも足りますか？</summary><p>文書作成やWeb閲覧が中心なら足りることが多いです。ただしブラウザのタブを大量に開く、画像編集をする、オンライン会議をしながら他の作業をするといった使い方では不足を感じやすく、16GBに余裕があります。</p></details>
+<details><summary>SSDとHDDはどちらを選ぶべきですか？</summary><p>起動や読み込みの速さが体感に直結するため、基本はSSDです。大量のデータを安く保存したい場合に限り、外付けHDDを併用する方法があります。</p></details>
+<details><summary>中古やアウトレットは選択肢になりますか？</summary><p>価格は抑えられますが、バッテリーの劣化状況や保証の有無が機体ごとに異なります。保証期間と返品条件を確認できる販売元を選ぶと安心です。</p></details>
+<details><summary>WindowsとMacのどちらを選べばよいですか？</summary><p>使いたいソフトが動作するかで決めるのが確実です。職場や学校で指定がある場合や、特定の業務ソフトを使う場合は対応状況を先に確認してください。</p></details>
+</div>
+
+<h2 id="glossary">用語解説</h2>
+<div class="overflow"><table>
+<thead><tr><th>用語</th><th>意味</th></tr></thead>
+<tbody><tr><th>SSD</th><td>半導体を使う記憶装置。HDDより高速で静かですが、容量単価は高くなります。</td></tr><tr><th>eMMC</th><td>安価な内蔵ストレージ。SSDより速度と容量で劣る傾向があります。</td></tr><tr><th>独立GPU</th><td>CPUとは別に搭載される画像処理装置。動画編集やゲームで効果が出ます。</td></tr><tr><th>内蔵GPU</th><td>CPUに統合された画像処理機能。事務作業や動画視聴には十分です。</td></tr><tr><th>メモリ（RAM）</th><td>作業中のデータを一時的に置く領域。容量が大きいほど同時に扱える作業が増えます。</td></tr></tbody>
+</table></div>
+
+<h2 id="compare">価格を比較する</h2>
 <p>条件が固まったら、楽天市場・Amazon・Yahoo!ショッピングの価格やレビューを並べて比較できます。価格帯やレビュー評価で絞り込んで候補を確認してください。</p>
 <a class="cta" href="/?cat=501293">パソコンの価格を比較する ▶</a>
 <p class="note">掲載している価格・レビューは各ECサイトから取得した時点の情報です。最新の価格および在庫状況は必ずリンク先の販売店でご確認ください。</p>

@@ -6,11 +6,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { GUIDE_CONTENT } from './guide-content.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const PUBLIC = join(ROOT, 'public');
 const SITE = process.env.SITE_URL || 'https://hikaku-labo.vercel.app';
+const TODAY = new Date().toISOString().slice(0, 10);
 
 const CATEGORIES = [
     { slug: 'smartphone', label: 'スマートフォン', genreId: '101240', emoji: '📱' },
@@ -24,7 +26,7 @@ const CATEGORIES = [
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function layout({ title, description, path, body, breadcrumb }) {
+function layout({ title, description, path, body, breadcrumb, jsonLd = [] }) {
     const url = `${SITE}${path}`;
     const crumbLd = breadcrumb
         ? `<script type="application/ld+json">${JSON.stringify({
@@ -53,6 +55,7 @@ function layout({ title, description, path, body, breadcrumb }) {
 <meta property="og:locale" content="ja_JP" />
 <meta name="twitter:card" content="summary_large_image" />
 ${crumbLd}
+${jsonLd.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 <style>
 :root{--primary:#bf0000;--text:#222;--sub:#555;--border:#ddd;--bg:#f4f4f4}
 *{box-sizing:border-box}
@@ -80,6 +83,16 @@ footer{background:#333;color:#ccc;padding:20px 0;font-size:.8rem}
 footer .inner{max-width:980px;margin:0 auto;padding:0 16px}
 footer a{color:#9cf}
 .overflow{overflow-x:auto}
+.updated{font-size:.78rem;color:#888;margin:0 0 14px}
+.toc{background:#fafafa;border:1px solid var(--border);border-radius:4px;padding:12px 16px;font-size:.88rem}
+.toc ol{margin:6px 0 0;padding-left:20px}
+.steps{padding-left:20px}
+.steps li{margin-bottom:12px}
+.mistakes{padding-left:20px}
+.mistakes li{margin-bottom:12px}
+.faq details{border:1px solid var(--border);border-radius:4px;padding:10px 14px;margin-bottom:8px;background:#fff}
+.faq summary{cursor:pointer;font-weight:700;font-size:.92rem}
+.faq p{margin:10px 0 0;font-size:.9rem;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -98,129 +111,63 @@ ${body}
 `;
 }
 
-// ---------- 購買ガイド本文（カテゴリ別の独自コンテンツ） ----------
-const GUIDE_CONTENT = {
-    smartphone: {
-        desc: 'スマートフォンの選び方を価格帯別に解説。カメラ・バッテリー・画面など、価格差で何が変わるのかを整理し、予算から逆算して選ぶ手順を紹介します。',
-        intro: 'スマートフォンは価格帯によって「何が良くなるのか」がはっきり分かれます。ここでは予算から逆算して、過不足のない1台を選ぶための判断材料を整理します。',
-        table: [
-            ['〜3万円', '日常利用中心。通話・SNS・地図が快適に使えれば十分な方向け。動作は軽めのアプリが中心。'],
-            ['3〜7万円', '性能と価格のバランス帯。写真もそこそこ綺麗に撮れ、数年使う前提でも不満が出にくい。'],
-            ['7〜12万円', 'カメラ・処理性能が明確に向上。写真や動画をよく撮る方、ゲームをする方向け。'],
-            ['12万円〜', '最上位帯。望遠カメラや高リフレッシュレート画面など、こだわり用途向けの装備が揃う。'],
-        ],
-        points: [
-            ['バッテリー容量', '4,000mAh以上あると一日の外出で電池切れを起こしにくくなります。使い方が重いほど重要度が上がります。'],
-            ['画面サイズ', '6.1インチ前後が片手操作と見やすさのバランス点。動画視聴が多いなら6.5インチ以上も選択肢です。'],
-            ['カメラ', '画素数よりもセンサーサイズや手ぶれ補正の有無が仕上がりに効きます。暗所での撮影が多いかで判断しましょう。'],
-            ['ストレージ', '写真・動画を多く残すなら128GB以上を推奨。後から増設できない機種が多い点に注意してください。'],
-        ],
-    },
-    pc: {
-        desc: 'ノートパソコンの選び方を用途別に解説。事務作業・動画編集・ゲームで必要になるCPU・メモリ・ストレージの目安をまとめました。',
-        intro: 'パソコンは「用途に対して足りているか」で選ぶのが最短です。スペック表の数字よりも、やりたいことに必要な水準を押さえましょう。',
-        table: [
-            ['文書作成・Web閲覧', 'CPUは廉価帯でも十分。メモリ8GB、SSD256GB以上が快適さの下限です。'],
-            ['オフィス業務・複数タブ', 'メモリ16GBを推奨。タブやアプリを多数開いても動作が重くなりにくくなります。'],
-            ['写真・動画編集', 'CPU性能とメモリ16〜32GB、SSD512GB以上。書き出し時間に直結します。'],
-            ['PCゲーム', '独立GPU搭載機が前提。メモリ16GB以上、ストレージも容量に余裕を持たせましょう。'],
-        ],
-        points: [
-            ['メモリ', '後から増設できない機種が増えています。購入時点で余裕を持たせるのが安全です。'],
-            ['ストレージ', 'SSDが基本。容量は写真・動画の保存量から逆算しましょう。'],
-            ['重量', '持ち運ぶなら1.3kg以下が目安。据え置き中心なら重量より画面サイズを優先できます。'],
-            ['画面', '作業効率を重視するなら解像度と縦の広さが効きます。長時間使うなら映り込みの少ない非光沢も選択肢です。'],
-        ],
-    },
-    camera: {
-        desc: 'カメラの選び方を解説。センサーサイズ・レンズ・手ぶれ補正など、写真の仕上がりを左右する要素を整理します。',
-        intro: 'カメラは本体だけでなくレンズ込みで考えるのが基本です。撮りたい被写体から逆算すると選択肢が絞れます。',
-        table: [
-            ['スナップ・旅行', '軽量なミラーレスや高級コンパクト。持ち歩ける重さかどうかが最重要です。'],
-            ['ポートレート', '大きめのセンサーと明るい単焦点レンズ。背景をぼかしやすくなります。'],
-            ['スポーツ・動物', '連写性能とオートフォーカス追従性能。望遠レンズが前提になります。'],
-            ['動画撮影', '手ぶれ補正と記録形式を確認。長時間撮影時の発熱にも注意しましょう。'],
-        ],
-        points: [
-            ['センサーサイズ', '大きいほど暗所に強く階調も豊かになりますが、本体とレンズが大きく重くなります。'],
-            ['手ぶれ補正', '暗い場所や望遠撮影での歩留まりが大きく変わります。'],
-            ['レンズ資産', 'マウントを変えるとレンズを買い直しになります。長く使う前提で選びましょう。'],
-        ],
-    },
-    tv: {
-        desc: 'テレビの選び方を解説。部屋の広さに合った画面サイズ、パネル種類、チューナーなど購入前の確認点をまとめました。',
-        intro: 'テレビは「視聴距離に対して大きすぎないか」「必要な機能が入っているか」を押さえると失敗しません。',
-        table: [
-            ['〜6畳', '40〜43インチ程度。視聴距離が近いと大きすぎて疲れやすくなります。'],
-            ['6〜8畳', '49〜55インチが目安。一般的なリビングで扱いやすいサイズ帯です。'],
-            ['10畳以上', '55〜65インチ以上。離れて視聴するほど大画面が活きます。'],
-        ],
-        points: [
-            ['パネル', '有機ELは黒の締まりとコントラストに優れ、液晶は明るい部屋に強く価格も抑えやすい傾向です。'],
-            ['チューナー', '録画や4K放送の視聴要否で必要な構成が変わります。'],
-            ['音質', '薄型化により内蔵スピーカーは音質が控えめな傾向です。映画をよく観るなら外部スピーカーも検討を。'],
-        ],
-    },
-    earphone: {
-        desc: 'ワイヤレスイヤホンの選び方を解説。ノイズキャンセリングの仕組み、装着方式、再生時間など基本を整理します。',
-        intro: '使う場所と装着感で選ぶのが失敗しないコツです。スペックよりも「毎日つけたくなるか」が満足度を左右します。',
-        table: [
-            ['通勤・通学', 'ノイズキャンセリング搭載機。走行音の低減効果が体感しやすい環境です。'],
-            ['在宅ワーク', '長時間つけても痛くならない装着感と、通話マイクの品質を重視。'],
-            ['運動', '防水性能と落ちにくい装着方式。IPX4以上が目安です。'],
-        ],
-        points: [
-            ['装着方式', 'カナル型は遮音性が高く、インナーイヤー型は圧迫感が少なめ。耳の形との相性が出ます。'],
-            ['再生時間', '本体単体で6時間以上あると日常使いで困りにくくなります。'],
-            ['ノイズキャンセリング', '低い連続音に強く、人の話し声などには効きにくい特性があります。'],
-        ],
-    },
-    appliance: {
-        desc: '生活家電の選び方を解説。設置スペース・容量・ランニングコストなど、購入前に確認したい点をまとめました。',
-        intro: '家電は「置けるか」「容量が合っているか」を最初に確認しましょう。性能比較はその後で十分です。',
-        table: [
-            ['一人暮らし', '容量よりも設置スペース優先。搬入経路の幅も事前に測っておきましょう。'],
-            ['二人〜家族', '使用頻度に対して容量が不足しないかを確認。余裕がある方が結果的に快適です。'],
-        ],
-        points: [
-            ['設置スペース', '本体サイズだけでなく、放熱や扉の開閉に必要な余白も考慮が必要です。'],
-            ['消費電力', '毎日使う家電ほど電気代の差が積み上がります。年間消費電力量を確認しましょう。'],
-            ['お手入れ', 'フィルター清掃などの手間は継続利用の満足度に直結します。'],
-        ],
-    },
-    game: {
-        desc: 'ゲーム関連製品の選び方を解説。本体の違いや周辺機器の選定ポイントを整理します。',
-        intro: '遊びたいタイトルが動く環境かどうかが出発点です。周辺機器は後から足せるため優先度は下がります。',
-        table: [
-            ['携帯して遊ぶ', '携帯モードのある機種。重量とバッテリー持ちを確認しましょう。'],
-            ['据え置きで高画質', '性能重視の機種とテレビ側の対応。表示性能が活きる組み合わせかを確認。'],
-        ],
-        points: [
-            ['対応タイトル', '遊びたいソフトが対応しているかを最初に確認しましょう。'],
-            ['ストレージ', 'ダウンロード版中心なら容量不足になりやすく、増設可否の確認が重要です。'],
-        ],
-    },
-};
+// ---------- 購買ガイド本文（scripts/guide-content.mjs に分離） ----------
 
 function guidePage(cat) {
     const c = GUIDE_CONTENT[cat.slug];
     const others = CATEGORIES.filter(x => x.slug !== cat.slug);
+    const title = `${cat.label}の選び方｜失敗しないための比較ポイント`;
+    const path = `/guide/${cat.slug}/`;
+
     const body = `
 <article class="card">
-<h1>${esc(cat.label)}の選び方｜失敗しないための比較ポイント</h1>
+<h1>${esc(title)}</h1>
 <p class="lead">${esc(c.desc)}</p>
+<p class="updated">最終更新: ${TODAY}</p>
 <p>${esc(c.intro)}</p>
 
-<h2>用途・予算別の目安</h2>
+<nav class="toc"><strong>目次</strong>
+<ol>
+<li><a href="#steps">選び方の手順</a></li>
+<li><a href="#target">用途・予算別の目安</a></li>
+<li><a href="#points">購入前に確認したい項目</a></li>
+<li><a href="#mistakes">よくある失敗</a></li>
+<li><a href="#faq">よくある質問</a></li>
+<li><a href="#glossary">用語解説</a></li>
+<li><a href="#compare">価格を比較する</a></li>
+</ol></nav>
+
+<h2 id="steps">選び方の手順</h2>
+<ol class="steps">
+${c.steps.map(([k, v]) => `<li><strong>${esc(k)}</strong><br>${esc(v)}</li>`).join('\n')}
+</ol>
+
+<h2 id="target">用途・予算別の目安</h2>
 <div class="overflow"><table>
 <thead><tr><th>目安</th><th>選び方のポイント</th></tr></thead>
 <tbody>${c.table.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody>
 </table></div>
 
-<h2>購入前に確認したい項目</h2>
+<h2 id="points">購入前に確認したい項目</h2>
 ${c.points.map(([k, v]) => `<h3>${esc(k)}</h3><p>${esc(v)}</p>`).join('\n')}
 
-<h2>実際の価格を比較する</h2>
+<h2 id="mistakes">よくある失敗</h2>
+<ul class="mistakes">
+${c.mistakes.map(([k, v]) => `<li><strong>${esc(k)}</strong><br>${esc(v)}</li>`).join('\n')}
+</ul>
+
+<h2 id="faq">よくある質問</h2>
+<div class="faq">
+${c.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+</div>
+
+<h2 id="glossary">用語解説</h2>
+<div class="overflow"><table>
+<thead><tr><th>用語</th><th>意味</th></tr></thead>
+<tbody>${c.glossary.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody>
+</table></div>
+
+<h2 id="compare">価格を比較する</h2>
 <p>条件が固まったら、楽天市場・Amazon・Yahoo!ショッピングの価格やレビューを並べて比較できます。価格帯やレビュー評価で絞り込んで候補を確認してください。</p>
 <a class="cta" href="/?cat=${cat.genreId}">${esc(cat.label)}の価格を比較する ▶</a>
 <p class="note">掲載している価格・レビューは各ECサイトから取得した時点の情報です。最新の価格および在庫状況は必ずリンク先の販売店でご確認ください。</p>
@@ -228,13 +175,32 @@ ${c.points.map(([k, v]) => `<h3>${esc(k)}</h3><p>${esc(v)}</p>`).join('\n')}
 <h2>他のカテゴリの選び方</h2>
 <ul class="links">${others.map(o => `<li><a href="/guide/${o.slug}/">${o.emoji} ${esc(o.label)}の選び方</a></li>`).join('')}</ul>
 </article>`;
+
     return {
-        path: `/guide/${cat.slug}/`,
+        path,
         html: layout({
-            title: `${cat.label}の選び方｜失敗しないための比較ポイント`,
-            description: c.desc,
-            path: `/guide/${cat.slug}/`,
-            breadcrumb: [{ name: 'トップ', path: '/' }, { name: '購買ガイド', path: '/guide/' }, { name: `${cat.label}の選び方`, path: `/guide/${cat.slug}/` }],
+            title, description: c.desc, path,
+            breadcrumb: [{ name: 'トップ', path: '/' }, { name: '購買ガイド', path: '/guide/' }, { name: `${cat.label}の選び方`, path }],
+            jsonLd: [
+                {
+                    '@context': 'https://schema.org',
+                    '@type': 'FAQPage',
+                    mainEntity: c.faq.map(([q, a]) => ({
+                        '@type': 'Question', name: q,
+                        acceptedAnswer: { '@type': 'Answer', text: a },
+                    })),
+                },
+                {
+                    '@context': 'https://schema.org',
+                    '@type': 'Article',
+                    headline: `${title} | 比較ラボ`,
+                    description: c.desc,
+                    inLanguage: 'ja',
+                    dateModified: TODAY,
+                    mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE}${path}` },
+                    publisher: { '@type': 'Organization', name: '比較ラボ', url: `${SITE}/` },
+                },
+            ],
             body,
         }),
     };
@@ -391,6 +357,7 @@ async function run() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url>
     <loc>${SITE}${u.loc.replace(/&/g, '&amp;')}</loc>
+    <lastmod>${TODAY}</lastmod>
     <changefreq>${u.freq}</changefreq>
     <priority>${u.priority}</priority>
   </url>`).join('\n')}
