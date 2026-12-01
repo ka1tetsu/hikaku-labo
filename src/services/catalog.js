@@ -13,13 +13,11 @@ const INF = Number.POSITIVE_INFINITY;
 
 export const SIM_SERVICES = [
   { id: 'ahamo', name: 'ahamo', network: 'docomo', networkLabel: 'ドコモ回線', store: false,
-    summary: '30GBと5分かけ放題がセット。手続きはオンライン中心。',
-    plans: [{ gb: 30, price: 2970, label: '30GB（5分かけ放題込み）' }, { gb: 110, price: 4950, label: '大盛り 110GB' }],
-    calls: '5min', facts: ['5分以内の国内通話無料', 'オンライン専用（店舗サポートは有料）'],
-    // priceRevisionFrom: 注意書きの「2026年12月1日の料金改定」告知に基づく（K4）。
-    priceRevisionFrom: '2026-12-01',
-    cautions: ['公式サイトで2026年12月1日の料金改定が告知済み。改定後の料金を確認', '2026年8〜11月は30GB→40GBの増量キャンペーン中'],
-    officialUrl: 'https://ahamo.com/', sourceUrl: 'https://ahamo.com/', checkedAt: '2026-11-25' },
+    summary: '使ったデータ量で料金が決まる3段階制。40GBまで3,135円、120GBまで5,115円。5分以内通話無料つき。',
+    plans: [{ gb: 40, price: 3135, label: '〜40GB' }, { gb: 60, price: 4125, label: '〜60GB' }, { gb: 120, price: 5115, label: '〜120GB' }],
+    calls: '5min', facts: ['5分以内の国内通話無料', 'オンライン専用（店舗サポートは有料）', 'データ量に応じて40GB・60GB・120GBの3段階で自動切替'],
+    cautions: ['大盛りオプションは2026年11月30日で提供終了', '120GBを超えると通信制限（1GB追加オプション550円で解除可）'],
+    officialUrl: 'https://ahamo.com/', sourceUrl: 'https://ahamo.com/plan/', checkedAt: '2026-12-01' },
   { id: 'povo', name: 'povo2.0', network: 'au', networkLabel: 'au回線', store: false,
     summary: '基本料0円。必要なときにデータや通話を「トッピング」で買う。',
     plans: [{ gb: 3, price: 990, label: '3GB／30日（トッピング）' }, { gb: 20, price: 2700, label: '20GB／30日（トッピング）' }],
@@ -75,11 +73,9 @@ export const HIKARI_SERVICES = [
   { id: 'docomo-hikari', name: 'ドコモ光', bundle: ['docomo'], areas: 'all', house: 5720, mansion: 4400,
     summary: 'ドコモのスマホとのセット割。プロバイダを選べる。', facts: ['ドコモのスマホとセット割', '全国（フレッツ光エリア）で利用可'],
     cautions: ['プロバイダにより月額・特典が異なる'], officialUrl: 'https://www.docomo.ne.jp/hikari/', sourceUrl: 'https://www.docomo.ne.jp/faq/detail?faqId=280362', checkedAt: '2026-11-25' },
-  { id: 'softbank-hikari', name: 'ソフトバンク光', bundle: ['softbank'], areas: 'all', house: 5720, mansion: 4180,
+  { id: 'softbank-hikari', name: 'ソフトバンク光', bundle: ['softbank'], areas: 'all', house: 6050, mansion: 4510,
     summary: 'ソフトバンク・ワイモバイルの「おうち割 光セット」対象。', facts: ['ソフトバンク／ワイモバイルとセット割', '全国（フレッツ光エリア）で利用可'],
-    // priceRevisionFrom: 注意書きの「2026年12月利用分から月額改定」に基づき、2026-12-01 を境にする（K4）。
-    priceRevisionFrom: '2026-12-01',
-    cautions: ['2026年12月利用分から月額改定の告知あり（戸建て6,050円／マンション4,510円）'], officialUrl: 'https://www.softbank.jp/internet/sbhikari/', sourceUrl: 'https://www.softbank.jp/internet/sbhikari/', checkedAt: '2026-11-25' },
+    cautions: ['2026年12月利用分から月額改定済み（戸建て6,050円／マンション4,510円）。2年・5年自動更新プランの既存契約者は契約期間満了月の翌月利用分から順次適用', '2026年12月からサービス名が「SoftBank 光＋」に変更'], officialUrl: 'https://www.softbank.jp/internet/sbhikari/', sourceUrl: 'https://www.softbank.jp/internet/set/data/terms/pdf/attention-sbhikari.pdf?nocash=4890', checkedAt: '2026-12-01' },
   { id: 'au-hikari', name: 'auひかり', bundle: ['au'], areas: ['hokkaido', 'tohoku', 'kanto', 'hokuriku', 'chugoku', 'shikoku', 'kyushu'], house: 5610, mansion: null,
     summary: '独自回線。au・UQモバイルとのセット割。', facts: ['au／UQモバイルとセット割', 'マンションは建物の設備で料金が変わるため公式で確認'],
     // priceRevisionFrom: 公式ページで「2027年1月より5,940円／月」と告知済みの値上げに基づく。
@@ -150,11 +146,11 @@ export const CARD_SERVICES = [
     officialUrl: 'https://www.paypay-card.co.jp/' },
   { id: 'd-card', name: 'dカード', ecosystem: 'docomo', fee: '永年無料', rate: 1.0,
     summary: 'dポイントを貯める人、ドコモユーザー向け。', facts: ['基本還元率1.0%（dポイント）'],
-    // priceRevisionFrom: 注意書きの「2026年12月以降に…見直し予定」に基づき、2026-12-01 を境にする（K4）。
-    priceRevisionFrom: '2026-12-01',
-    cautions: ['電気・ガス・水道料金は2026年2月から原則0.5%', '2026年12月以降に還元率・進呈条件・年会費の見直し予定が公式で告知されている'],
+    // priceRevisionFrom: 公式のお知らせで「2027年1月利用分から通常決済の進呈率が0.5%に変更」と告知済みのため、2027-01-01 を境にする（K4）。
+    priceRevisionFrom: '2027-01-01',
+    cautions: ['電気・ガス・水道料金は2026年2月から原則0.5%', '2027年1月利用分から通常決済の進呈率が0.5%（200円ごとに1ポイント）に変更予定', '2027年1月から年会費は条件付き無料（前年度に利用がない場合1,650円）'],
     details: [['申込条件', '満18歳以上（高校生を除く）。個人名義で、本人名義の口座を支払口座に設定'], ['年会費', '永年無料'], ['基本還元率', '1.0%（100円につき1ポイント）'], ['国際ブランド', 'Visa／Mastercard'], ['ドコモ料金の還元', '対象のドコモ利用料金は1,000円（税抜）ごとに1%還元']],
-    officialUrl: 'https://dcard.docomo.ne.jp/' },
+    officialUrl: 'https://dcard.docomo.ne.jp/', sourceUrl: 'https://dcard.docomo.ne.jp/std/info/correction20260901.html', checkedAt: '2026-12-01' },
   { id: 'aupay-card', name: 'au PAYカード', ecosystem: 'au', fee: '永年無料', rate: 1.0,
     summary: 'au・UQモバイル利用者、Pontaポイントを貯める人向け。', facts: ['2024年6月から全員年会費永年無料', '公共料金も1.0%'],
     cautions: ['ポイント加算条件は公式で確認'],
@@ -167,14 +163,13 @@ export const CARD_SERVICES = [
     officialUrl: 'https://recruit-card.jp/' },
   // dカード GOLD U は dカード（通常版）とは別商品。年会費がかかるため fee は金額を明記し、年齢条件は maxAge で扱う。
   // 数値は 2026-11-04 に dカード公式のカード一覧ページで確認したもの（sourceUrl）。
+  // 2026-12-01 に公式の改定のお知らせで、本カードが還元率・年会費の改定対象外であることを確認したため、改定フラグは持たせない。
   { id: 'd-card-gold-u', name: 'dカード GOLD U', ecosystem: 'docomo', fee: '3,300円（税込）', rate: 1.0, maxAge: 29,
     summary: '29歳以下限定のゴールドカード。dカード（通常版）とは別商品で、ドコモの利用料金の還元がある。',
     facts: ['ドコモのケータイ／ドコモ光の利用料金は1,000円（税抜）ごとに5%還元', '年会費は条件を満たすと翌年の請求時に前年分が減算され、実質無料になる', 'ケータイ補償は購入から3年以内・最大10万円'],
-    // priceRevisionFrom: 注意書きの「2026年12月以降に…見直し予定」に基づき、2026-12-01 を境にする（K4）。
-    priceRevisionFrom: '2026-12-01',
-    cautions: ['満30歳以降のカード有効期限満了時に、審査のうえ年会費11,000円（税込）のdカード GOLDに切りかわる', '2026年12月以降に還元率・進呈条件・年会費の見直し予定が公式で告知されている'],
+    cautions: ['満30歳以降のカード有効期限満了時に、審査のうえ年会費11,000円（税込）のdカード GOLDに切りかわる', '2026年12月からのdカードの還元率・年会費改定は通常のdカードが対象で、dカード GOLD Uは対象外（公式のお知らせ）'],
     details: [['申込条件', '入会申込み日時点で満18歳以上29歳以下（高校生を除く）。個人名義で、本人名義の口座を支払口座に設定'], ['年会費', '3,300円（税込）。満22歳以下、年間30万円以上の利用、対象ドコモプランの契約＋支払い設定（初年度のみ）のいずれかで、翌年の年会費請求時に前年分が減算され実質無料'], ['基本還元率', '1.0%（100円につき1ポイント）'], ['ドコモ料金の還元', '対象のケータイ／ドコモ光の利用料金1,000円（税抜）ごとに5%（ドコモ mini・irumo・ahamo・ahamo光、端末代金・手数料等は対象外）'], ['国際ブランド', 'Visa／Mastercard'], ['家族カード', '年会費1,100円（税込）／枚'], ['ケータイ補償', '購入から3年以内・最大10万円']],
-    officialUrl: 'https://dcard.docomo.ne.jp/', sourceUrl: 'https://dcard.docomo.ne.jp/st/dcard_lineup/index.html' },
+    officialUrl: 'https://dcard.docomo.ne.jp/', sourceUrl: 'https://dcard.docomo.ne.jp/st/dcard_lineup/index.html', checkedAt: '2026-12-01' },
 ];
 
 // 保険：商品の比較・推奨は保険募集に当たるおそれがあるため行わない。無料相談サービスの紹介のみ（順位なし・五十音順）。
