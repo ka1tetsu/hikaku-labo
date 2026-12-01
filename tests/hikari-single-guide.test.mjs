@@ -70,8 +70,9 @@ test('hikari-single-guide prices come from the checked hikari catalog, nothing i
   for (const id of ['docomo-hikari', 'softbank-hikari', 'rakuten-hikari', 'biglobe-hikari', 'nifty-hikari', 'gmo-hikari']) {
     assert.ok(html.includes(yen(service(id).mansion)), id + ' mansion price');
   }
-  // SoftBank's announced 2026-12 revision is in the catalog cautions and in the guide.
-  assert.ok(service('softbank-hikari').cautions.join('').includes('4,510円') && html.includes('4,510円'));
+  // SoftBank's 2026-12 revision is applied: the catalog mansion price is the revised 4,510円 and the guide shows it.
+  assert.equal(service('softbank-hikari').mansion, 4510);
+  assert.ok(html.includes('4,510円'));
   // NURO mansion pricing is plan-dependent in the catalog facts and quoted as such.
   assert.ok(service('nuro-hikari').facts.join('').includes('基本料金4,180円') && html.includes('ホームゲートウェイ料金550円'));
   // So-net is a 3-plan service in the catalog; all three mansion figures appear.

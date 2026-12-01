@@ -86,7 +86,7 @@ test('cards expose verified application details and GOLD U stays a separate paid
   assert.equal(goldU.rate, 1.0);
   assert.ok(goldU.sourceUrl.startsWith('https://dcard.docomo.ne.jp/'));
   // 既存カードの相対順位は変えない（デフォルト条件での従来の並びを GOLD U を除いて維持）
-  // 日付は K4 の改定予告（2026-12-01）より前に固定する。以後の並びは K4 テストで検証する
+  // 日付は K4 の改定予告（2027-01-01）より前に固定する。以後の並びは K4 テストで検証する
   const order = rankCards({}, '2026-11-04').map(r => r.service.id).filter(id => id !== 'd-card-gold-u');
   assert.deepEqual(order, ['recruit-card', 'aupay-card', 'd-card', 'jcb-w', 'paypay-card', 'rakuten-card', 'smbc-nl']);
   // 40歳以上では申込対象外として大きく減点される
@@ -110,7 +110,7 @@ test('display sorts are mechanical keys and never use fit scores (K2)', () => {
   assert.deepEqual(sortCardsByFee(rows).map(r => r.service.name), ['A社', 'B社', 'C社']);
   assert.deepEqual(sortCardsByRate(rows).map(r => r.service.name), ['A社', 'C社', 'B社']);
   // 実カタログ：還元率順は全行で降順になり1位は最高還元率、年会費順の末尾は唯一の有料カード
-  // 日付は K4 の改定予告（2026-12-01）より前に固定する
+  // 日付は K4 の改定予告（2027-01-01）より前に固定する
   const ranked = rankCards({}, '2026-11-04');
   const byRate = sortCardsByRate(ranked, '2026-11-04');
   assert.ok(byRate.every((r, i) => i === 0 || byRate[i - 1].service.rate >= r.service.rate));
@@ -192,24 +192,29 @@ test('per-service detail pages cover only services with enough catalog facts (K1
 });
 
 test('catalog freshness flips revised prices to unconfirmed after the announced date (K4)', () => {
-  const BEFORE = '2026-11-30'; // 改定日の前日
-  const ON = '2026-12-01'; // 改定日
-  const TODAY = '2026-11-04'; // K4 導入時点の現在日付
+  const BEFORE = '2026-12-31'; // dカード／auひかりの改定日前日
+  const ON = '2027-01-01'; // 改定日
+  const TODAY = '2026-12-01'; // 12月改定の適用日（ahamo・ソフトバンク光の新料金を確認済み）
   const ahamo = SIM_SERVICES.find(s => s.id === 'ahamo');
   const softbankHikari = HIKARI_SERVICES.find(s => s.id === 'softbank-hikari');
   const dCard = CARD_SERVICES.find(s => s.id === 'd-card');
   const goldU = CARD_SERVICES.find(s => s.id === 'd-card-gold-u');
 
   // priceRevisionFrom は、注意書きに日付つきの改定・見直し予告が明記されているサービスだけに付く
-  // （2026-12-01 改定組4件＋auひかりの2027-01-01値上げ告知。いずれも公式の告知が根拠）
+  // （2027-01-01 改定組2件：dカードとauひかり。ahamo・ソフトバンク光は2026-12-01の改定後
+  //  料金を公式で確認して差し替え済み、dカード GOLD U は改定対象外のためフラグなし）
   const flagged = [...SIM_SERVICES, ...HIKARI_SERVICES, ...CARD_SERVICES].filter(s => s.priceRevisionFrom);
-  assert.deepEqual(flagged.map(s => s.id).sort(), ['ahamo', 'au-hikari', 'd-card', 'd-card-gold-u', 'softbank-hikari']);
-  const decGroup = flagged.filter(s => s.id !== 'au-hikari');
-  assert.ok(decGroup.every(s => s.priceRevisionFrom === '2026-12-01'));
+  assert.deepEqual(flagged.map(s => s.id).sort(), ['au-hikari', 'd-card']);
+  assert.ok(flagged.every(s => s.priceRevisionFrom === '2027-01-01'));
+  // 12月改定組は新料金へ差し替え済みでフラグを持たない
+  assert.equal(ahamo.priceRevisionFrom, undefined);
+  assert.equal(softbankHikari.priceRevisionFrom, undefined);
+  assert.equal(goldU.priceRevisionFrom, undefined);
+  assert.equal(ahamo.checkedAt, '2026-12-01');
+  assert.equal(softbankHikari.checkedAt, '2026-12-01');
   // 根拠は各サービスの注意書きの日付表記そのもの（推測で入れた日付ではないこと）
-  assert.ok(ahamo.cautions.some(c => c.includes('2026年12月1日')));
-  assert.ok(softbankHikari.cautions.some(c => c.includes('2026年12月利用分から')));
-  for (const card of [dCard, goldU]) assert.ok(card.cautions.some(c => c.includes('2026年12月以降')));
+  assert.ok(dCard.cautions.some(c => c.includes('2027年1月')));
+  assert.ok(goldU.cautions.some(c => c.includes('対象外')));
   const auHikari = HIKARI_SERVICES.find(s => s.id === 'au-hikari');
   assert.equal(auHikari.priceRevisionFrom, '2027-01-01');
   assert.ok(auHikari.cautions.some(c => c.includes('2027年1月')));
@@ -217,7 +222,7 @@ test('catalog freshness flips revised prices to unconfirmed after the announced 
   assert.equal(priceRecheckRequired(auHikari, '2027-01-01'), true);
 
   // 境界：前日までは要再確認にならず、改定日当日から要再確認になる
-  for (const s of decGroup) {
+  for (const s of flagged) {
     assert.equal(priceRecheckRequired(s, BEFORE), false, s.id);
     assert.equal(priceRecheckRequired(s, ON), true, s.id);
     assert.equal(priceRecheckRequired(s, '2027-01-15'), true, s.id);
@@ -225,32 +230,26 @@ test('catalog freshness flips revised prices to unconfirmed after the announced 
   // 予告のないサービスは将来の日付でも要再確認にならない
   assert.equal(priceRecheckRequired(SIM_SERVICES.find(s => s.id === 'iijmio'), '2027-01-15'), false);
   // Date でも判定できる（日付は東京時間で読む）
-  assert.equal(priceRecheckRequired(ahamo, new Date('2026-11-30T12:00:00+09:00')), false);
-  assert.equal(priceRecheckRequired(ahamo, new Date('2026-12-01T00:30:00+09:00')), true);
+  assert.equal(priceRecheckRequired(dCard, new Date('2026-12-31T12:00:00+09:00')), false);
+  assert.equal(priceRecheckRequired(dCard, new Date('2027-01-01T00:30:00+09:00')), true);
 
-  // SIM：改定前は通常表示、改定後はプラン価格が未確認になる。サービス自体は一覧から消えない
-  assert.equal(simPlanFor(ahamo, '30', BEFORE).price, 2970);
-  assert.equal(simPlanFor(ahamo, '30', ON), null);
-  const simBefore = rankSim({ usage: '30' }, BEFORE).find(r => r.service.id === 'ahamo');
-  assert.equal(simBefore.monthly, 2970);
-  assert.equal(simBefore.priceRecheck, false);
-  const simAfter = rankSim({ usage: '30' }, ON);
-  assert.equal(simAfter.length, SIM_SERVICES.length);
-  const ahamoAfter = simAfter.find(r => r.service.id === 'ahamo');
-  assert.equal(ahamoAfter.monthly, null);
-  assert.equal(ahamoAfter.plan, null);
-  assert.equal(ahamoAfter.priceRecheck, true);
-  assert.ok(ahamoAfter.cautions.some(c => c.includes('再確認中')));
+  // SIM：ahamo は2026-12-01の段階制へ差し替え済み（改定日当日も新料金で通常表示）
+  assert.equal(simPlanFor(ahamo, '30', TODAY).price, 3135);
+  assert.equal(simPlanFor(ahamo, '30', ON).price, 3135);
+  assert.equal(simPlanFor(ahamo, 'unlimited', TODAY).price, 5115);
+  const simToday = rankSim({ usage: '30' }, TODAY).find(r => r.service.id === 'ahamo');
+  assert.equal(simToday.monthly, 3135);
+  assert.equal(simToday.priceRecheck, false);
 
-  // 光：改定後は月額が未確認になり、理由に改定前の金額が出ない
-  const hikariBefore = rankHikari({ housing: 'house' }, BEFORE).find(r => r.service.id === 'softbank-hikari');
-  assert.equal(hikariBefore.monthly, 5720);
-  const hikariAfter = rankHikari({ housing: 'house' }, ON).find(r => r.service.id === 'softbank-hikari');
-  assert.equal(hikariAfter.monthly, null);
-  assert.equal(hikariAfter.priceRecheck, true);
-  assert.ok(!hikariAfter.reasons.some(r => r.includes('5,720')));
+  // 光：ソフトバンク光は2026-12-01の改定後料金へ差し替え済み（改定日当日も新料金で通常表示）
+  const hikariToday = rankHikari({ housing: 'house' }, TODAY).find(r => r.service.id === 'softbank-hikari');
+  assert.equal(hikariToday.monthly, 6050);
+  assert.equal(hikariToday.priceRecheck, false);
+  const hikariMansion = rankHikari({ housing: 'mansion' }, TODAY).find(r => r.service.id === 'softbank-hikari');
+  assert.equal(hikariMansion.monthly, 4510);
+  assert.equal(hikariMansion.priceRecheck, false);
 
-  // カード：改定後は還元率・年会費を理由にもスコアにも使わない。予告のない他社は影響を受けない
+  // カード：改定前は通常表示、改定後は還元率・年会費を理由にもスコアにも使わない。予告のない他社は影響を受けない
   const cardBefore = rankCards({}, BEFORE).find(r => r.service.id === 'd-card');
   assert.ok(cardBefore.reasons.some(r => r.includes('基本還元率 1.0%')));
   const cardsAfter = rankCards({}, ON);
@@ -272,10 +271,10 @@ test('catalog freshness flips revised prices to unconfirmed after the announced 
   assert.equal(detailValue(dCard, ['基本還元率', '1.0%（100円につき1ポイント）'], ON), '公式で確認');
   assert.equal(detailValue(dCard, ['国際ブランド', 'Visa／Mastercard'], ON), 'Visa／Mastercard');
 
-  // 導入日（2026-11-04）時点では、改定日を過ぎていないため全サービス通常表示のまま
+  // 12月改定の適用日（2026-12-01）時点では、12月改定組は新料金で通常表示のまま
   assert.ok(![...SIM_SERVICES, ...HIKARI_SERVICES, ...CARD_SERVICES].some(s => priceRecheckRequired(s, TODAY)));
-  assert.equal(rankSim({ usage: '30' }, TODAY).find(r => r.service.id === 'ahamo').monthly, 2970);
-  assert.equal(rankHikari({ housing: 'house' }, TODAY).find(r => r.service.id === 'softbank-hikari').monthly, 5720);
+  assert.equal(rankSim({ usage: '30' }, TODAY).find(r => r.service.id === 'ahamo').monthly, 3135);
+  assert.equal(rankHikari({ housing: 'house' }, TODAY).find(r => r.service.id === 'softbank-hikari').monthly, 6050);
 });
 
 test('long-tail pages cover every SIM pair and every region once', async () => {
