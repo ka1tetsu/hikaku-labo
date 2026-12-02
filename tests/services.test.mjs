@@ -289,3 +289,22 @@ test('long-tail pages cover every SIM pair and every region once', async () => {
   assert.match(script, /SITE_ORIGIN/);
   assert.match(script, /sitemap\.xml/);
 });
+
+test('detail pages show the entry\'s own checkedAt, not the site-wide date (E14)', () => {
+  const source = readFileSync(new URL('../src/services/StaticPages.jsx', import.meta.url), 'utf8');
+  // Shell renders the per-entry date when given, falling back to CHECKED_AT for
+  // pages that aggregate several services (pair / area pages).
+  assert.ok(source.includes('checkedAt ?? CHECKED_AT'), 'Shell falls back to CHECKED_AT');
+  // Each of the three detail page components passes its own entry date.
+  assert.equal((source.match(/checkedAt=\{s\.checkedAt\}/g) || []).length, 3, 'SIM/Hikari/Card detail pages pass s.checkedAt');
+  // 2026-12-01 改定組の確認日はエントリに保持されていること。checkedAt を持たない
+  // エントリ（カード6件・eo光／コミュファ光）は Shell のフォールバックで全体の
+  // CHECKED_AT が表示されるため、ここでは定義済みのものだけ形式を検証する。
+  for (const s of [...SIM_SERVICES, ...HIKARI_SERVICES, ...CARD_SERVICES]) {
+    if (s.checkedAt !== undefined) assert.match(s.checkedAt, /^\d{4}-\d{2}-\d{2}$/, s.id);
+  }
+  assert.equal(SIM_SERVICES.find(s => s.id === 'ahamo').checkedAt, '2026-12-01');
+  assert.equal(HIKARI_SERVICES.find(s => s.id === 'softbank-hikari').checkedAt, '2026-12-01');
+  assert.equal(CARD_SERVICES.find(s => s.id === 'd-card').checkedAt, '2026-12-01');
+  assert.notEqual(CHECKED_AT, '2026-12-01', 'site-wide date still differs from the revised entries');
+});
