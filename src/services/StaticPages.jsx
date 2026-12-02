@@ -23,7 +23,7 @@ function Cta({ service, env, placement, section = 'life' }) {
     {service.name}の公式サイト ↗{link.sponsored && <em className="sv-pr">PR</em>}</a>;
 }
 
-function Shell({ crumbs, kicker, title, lead, children }) {
+function Shell({ crumbs, kicker, title, lead, children, checkedAt }) {
   return <div className="sv-page">
     <SiteHeader active="life" />
     <main id="main-content">
@@ -32,7 +32,7 @@ function Shell({ crumbs, kicker, title, lead, children }) {
         <span className="sv-kicker">✳ {kicker}</span>
         <h1>{title}</h1>
         <p>{lead}</p>
-        <p className="sv-checked">情報の確認日：{CHECKED_AT}（公式サイト・公式発表をもとに編集部が確認）</p>
+        <p className="sv-checked">情報の確認日：{checkedAt ?? CHECKED_AT}（公式サイト・公式発表をもとに編集部が確認）</p>
       </div></section>
       {children}
       <section className="sv-wrap sv-disclosure">
@@ -157,7 +157,7 @@ export function SimServicePage({ id, env = {} }) {
   const recheck = priceRecheckRequired(s);
   return <Shell crumbs={[['/', 'Vivlica'], ['/life/', '通信・お金'], ['/sim/', '格安SIM比較'], [`/sim/${id}/`, s.name]]}
     kicker="MOBILE PLAN" title={`${s.name}の料金プラン・特徴・注意点`}
-    lead={s.summary}>
+    lead={s.summary} checkedAt={s.checkedAt}>
     <section className="sv-wrap sv-guide">
       <h2>{s.name}の料金プラン（全プラン）</h2>
       {recheck && <p className="sv-note">料金改定日を過ぎたため、改定後の料金を確認中です。最新の月額は公式サイトで確認してください。</p>}
@@ -203,7 +203,7 @@ export function HikariServicePage({ id, env = {} }) {
   const price = v => (!recheck && v ? yen(v) + '（目安）' : '公式で確認');
   return <Shell crumbs={[['/', 'Vivlica'], ['/life/', '通信・お金'], ['/hikari/', '光回線比較'], [`/hikari/${id}/`, s.name]]}
     kicker="HOME INTERNET" title={`${s.name}の料金・提供エリア・セット割`}
-    lead={s.summary}>
+    lead={s.summary} checkedAt={s.checkedAt}>
     <section className="sv-wrap sv-guide">
       <h2>{s.name}の月額料金（目安）</h2>
       {recheck && <p className="sv-note">料金改定日を過ぎたため、改定後の料金を確認中です。最新の月額は公式サイトで確認してください。</p>}
@@ -249,7 +249,7 @@ export function CardServicePage({ id, env = {} }) {
   const recheck = priceRecheckRequired(s);
   return <Shell crumbs={[['/', 'Vivlica'], ['/life/', '通信・お金'], ['/card/', 'クレジットカード比較'], [`/card/${id}/`, s.name]]}
     kicker="CREDIT CARD" title={`${s.name}の年会費・還元率・申込条件`}
-    lead={s.summary}>
+    lead={s.summary} checkedAt={s.checkedAt}>
     <section className="sv-wrap sv-guide">
       <h2>{s.name}の基本情報</h2>
       {recheck && <p className="sv-note">還元率・進呈条件・年会費の見直し予定日を過ぎたため、見直し後の内容を確認中です。最新の条件は公式サイトで確認してください。</p>}
