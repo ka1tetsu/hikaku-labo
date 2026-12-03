@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { pageId, validViewEvent } from '../src/shared/outboundSchema.js';
 import { HIKARI_SERVICES } from '../src/services/catalog.js';
 import { HIKARI_DETAIL_PAGES } from '../src/services/pages.js';
+import { PUBLIC_AFFILIATE_LINKS } from '../src/shared/publicAffiliateLinks.js';
 
 const content = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 // Same pattern as scripts/verify-build.mjs, so every block here is also parsed there.
@@ -20,7 +21,16 @@ test('hikari-compare is built, listed in the sitemap and linked from the hikari 
   assert.ok(html.includes('href="/hikari/#selector"'), 'guide -> hikari comparison selector');
   assert.ok(content('src/services/ServicesPage.jsx').includes('/guides/hikari-compare/'), 'hikari page -> guide');
   assert.ok(content('guides/index.html').includes('href="/guides/hikari-compare/"'), 'guides index -> guide');
-  assert.doesNotMatch(html, /a8\.net|a8mat=/);
+});
+
+test('hikari-compare carries exactly one committed sponsored link for each target', () => {
+  for (const id of ['nuro-hikari', 'au-hikari', 'docomo-hikari']) {
+    assert.equal(html.split(PUBLIC_AFFILIATE_LINKS[id]).length - 1, 1, id);
+    assert.ok(html.includes(`data-merchant="${id}"`), id);
+    assert.ok(html.includes('data-placement="guide-hikari-compare"'), id);
+  }
+  assert.equal((html.match(/https:\/\/px\.a8\.net\//g) || []).length, 3);
+  assert.equal((html.match(/rel="sponsored noopener"/g) || []).length, 3);
 });
 
 test('hikari-compare has its own page ID so views are measured', () => {

@@ -5,7 +5,7 @@ import DecisionBar from '../shared/DecisionBar.jsx';
 import SiteHeader from '../shared/SiteHeader.jsx';
 import SiteConcierge from '../shared/SiteConcierge.jsx';
 import { recordOutboundClick } from '../shared/outboundClient.js';
-import { CHECKED_AT, HOKEN_SERVICES } from './catalog.js';
+import { CHECKED_AT, HIKARI_SERVICES, HOKEN_SERVICES, SIM_SERVICES } from './catalog.js';
 import { detailValue } from './freshness.js';
 import { rankCards, rankHikari, rankSim, sortByMonthlyPrice, sortCardsByFee, sortCardsByRate } from './score.js';
 import { serviceLink } from './affiliate.js';
@@ -79,6 +79,33 @@ function ServiceLink({ service, placement, label = '公式サイトで確認' })
   return <a className="sv-cta" href={link.url} target="_blank" rel={link.sponsored ? 'sponsored noopener' : 'noopener noreferrer'}
     onClick={() => recordOutboundClick({ section: 'life', merchant: service.id, placement, sponsored: link.sponsored })}>
     {label} ↗{link.sponsored && <em className="sv-pr">PR</em>}</a>;
+}
+
+function HikariProviderLinks() {
+  const targets = ['nuro-hikari', 'au-hikari', 'docomo-hikari'].map(id => HIKARI_SERVICES.find(service => service.id === id));
+  const price = value => (value ? yen(value) : '公式で確認');
+  return <section className="sv-wrap sv-guide" aria-labelledby="hikari-provider-links-title">
+    <h2 id="hikari-provider-links-title">NURO光・auひかり・ドコモ光の詳細と公式確認</h2>
+    <p>上の結果は、入力した条件との適合度で並び替わります。このブロックは3回線それぞれの詳細ページと、住所ごとの提供可否や最終条件を確認する公式サイトへの案内です。掲載順は順位ではありません。</p>
+    <ul className="sv-area-list">{targets.map(service => <li key={service.id}>
+      <strong>{service.name}</strong>
+      <span>{service.summary}</span>
+      <small>戸建て月額目安：{price(service.house)}／マンション月額：{price(service.mansion)}</small>
+      <p className="sv-detail"><a href={detailPath('hikari', service.id)}>{service.name}の詳細（料金目安と提供エリア）を見る →</a></p>
+      <ServiceLink service={service} placement="hikari-list-provider" label="公式サイトで条件を確認" />
+    </li>)}</ul>
+  </section>;
+}
+
+function RakutenMobileLink() {
+  const service = SIM_SERVICES.find(candidate => candidate.id === 'rakuten-mobile');
+  const plans = service.plans.map(plan => `${plan.label || (Number.isFinite(plan.gb) ? plan.gb + 'GB' : '無制限')} ${yen(plan.price)}`).join('、');
+  return <section className="sv-wrap sv-guide" aria-labelledby="rakuten-mobile-link-title">
+    <h2 id="rakuten-mobile-link-title">楽天モバイルの段階制プランを詳しく見る</h2>
+    <p>{service.summary}掲載プランは{plans}です。税込・割引前の基本料金で、通話料・オプション・端末代は含みません。</p>
+    <p className="sv-detail"><a href={detailPath('sim', service.id)}>楽天モバイルの全プランと注意点を見る →</a></p>
+    <div className="sv-cta-row"><ServiceLink service={service} placement="sim-list-rakuten" label="公式サイトで条件を確認" /></div>
+  </section>;
 }
 
 function Selector({ category }) {
@@ -214,6 +241,8 @@ export default function ServicesPage({ category }) {
   const config = CATEGORY_PAGES[category];
   return <PageShell category={category} current={config.path} kicker={config.kicker} h1={config.h1} lead={config.lead}>
     <Selector category={category} />
+    {category === 'hikari' && <HikariProviderLinks />}
+    {category === 'sim' && <RakutenMobileLink />}
   </PageShell>;
 }
 
