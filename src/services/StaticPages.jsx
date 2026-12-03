@@ -271,6 +271,7 @@ export function CardServicePage({ id, env = {} }) {
       <div className="sv-table-scroll"><table className="sv-table">
         <tbody>{s.details.map(pair => <tr key={pair[0]}><th scope="row">{pair[0]}</th><td>{detailValue(s, pair)}</td></tr>)}</tbody>
       </table></div>
+      {id === 'rakuten-card' && <div className="sv-cta-row"><Cta service={s} env={env} placement="card-detail-mid" /></div>}
     </section>}
     <section className="sv-wrap sv-guide">
       <h2>注意点</h2>
