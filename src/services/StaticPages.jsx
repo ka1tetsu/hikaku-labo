@@ -179,6 +179,7 @@ export function SimServicePage({ id, env = {} }) {
           <tr><th scope="row">特徴</th><td><ul>{s.facts.map(f => <li key={f}>{f}</li>)}</ul></td></tr>
         </tbody>
       </table></div>
+      {id === 'rakuten-mobile' && <div className="sv-cta-row"><Cta service={s} env={env} placement="sim-detail-mid" /></div>}
     </section>
     <section className="sv-wrap sv-guide">
       <h2>注意点</h2>
@@ -228,6 +229,7 @@ export function HikariServicePage({ id, env = {} }) {
         </tbody>
       </table></div>
       <p className="sv-note">実際に申し込めるかは住所・建物で変わります。公式サイトで提供状況を確認してください。</p>
+      {['au-hikari', 'nuro-hikari', 'docomo-hikari'].includes(id) && <div className="sv-cta-row"><Cta service={s} env={env} placement="hikari-detail-mid" /></div>}
     </section>
     <section className="sv-wrap sv-guide">
       <h2>注意点</h2>
