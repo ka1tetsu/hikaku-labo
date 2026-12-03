@@ -5,7 +5,7 @@ import DecisionBar from '../shared/DecisionBar.jsx';
 import SiteHeader from '../shared/SiteHeader.jsx';
 import SiteConcierge from '../shared/SiteConcierge.jsx';
 import { recordOutboundClick } from '../shared/outboundClient.js';
-import { CHECKED_AT, HIKARI_SERVICES, HOKEN_SERVICES, SIM_SERVICES } from './catalog.js';
+import { CARD_SERVICES, CHECKED_AT, HIKARI_SERVICES, HOKEN_SERVICES, SIM_SERVICES } from './catalog.js';
 import { detailValue } from './freshness.js';
 import { rankCards, rankHikari, rankSim, sortByMonthlyPrice, sortCardsByFee, sortCardsByRate } from './score.js';
 import { serviceLink } from './affiliate.js';
@@ -94,6 +94,16 @@ function HikariProviderLinks() {
       <p className="sv-detail"><a href={detailPath('hikari', service.id)}>{service.name}の詳細（料金目安と提供エリア）を見る →</a></p>
       <ServiceLink service={service} placement="hikari-list-provider" label="公式サイトで条件を確認" />
     </li>)}</ul>
+  </section>;
+}
+
+function RakutenCardLink() {
+  const service = CARD_SERVICES.find(candidate => candidate.id === 'rakuten-card');
+  return <section className="sv-wrap sv-guide" aria-labelledby="rakuten-card-link-title">
+    <h2 id="rakuten-card-link-title">楽天カードの年会費・還元率を詳しく見る</h2>
+    <p>{service.summary}年会費は{service.fee}、基本還元率は{service.rate.toFixed(1)}%（100円につき1ポイントの楽天ポイント）です。楽天市場での上乗せ還元は条件つきのため、この数字には含んでいません。</p>
+    <p className="sv-detail"><a href={detailPath('card', service.id)}>楽天カードの詳細（申込条件などの詳細）を見る →</a></p>
+    <div className="sv-cta-row"><ServiceLink service={service} placement="card-list-rakuten" label="公式サイトで条件を確認" /></div>
   </section>;
 }
 
@@ -243,6 +253,7 @@ export default function ServicesPage({ category }) {
     <Selector category={category} />
     {category === 'hikari' && <HikariProviderLinks />}
     {category === 'sim' && <RakutenMobileLink />}
+    {category === 'card' && <RakutenCardLink />}
   </PageShell>;
 }
 
