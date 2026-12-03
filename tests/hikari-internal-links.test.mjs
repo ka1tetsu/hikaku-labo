@@ -16,6 +16,13 @@ test('hikari area pages link listed service names to their detail pages', () => 
   assert.ok(content('src/services/services.css').includes('.sv-service-link{'), 'link style is not scoped to tables only');
 });
 
+test('hikari area pages link to the 3-company comparison guide', () => {
+  // The area pages are the regional entry point for high-intent fiber readers;
+  // the comparison guide (E12) compares exactly the three revenue services,
+  // so every area page links to it from the related section.
+  assert.ok(hikariArea.includes('href="/guides/hikari-compare/"'), 'area -> hikari-compare guide');
+  assert.ok(hikariArea.includes('NURO光・auひかり・ドコモ光の比べ方'), 'guide link label names the three services');
+});
 test('hikari guide links every revenue detail page it names, including GMO', () => {
   const html = content('guides/hikari-guide/index.html');
   for (const id of ['docomo-hikari', 'au-hikari', 'nuro-hikari', 'gmo-hikari']) {

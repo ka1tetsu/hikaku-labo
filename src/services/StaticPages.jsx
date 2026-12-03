@@ -142,6 +142,7 @@ export function HikariAreaPage({ area, env = {} }) {
     <section className="sv-wrap sv-related">
       <h2>ほかの地域・比較</h2>
       <div><a href="/hikari/"><strong>条件を入れて光回線を比べる →</strong><span>住まい・地域・スマホから順位を出す無料ツール</span></a>
+        <a href="/guides/hikari-compare/"><strong>NURO光・auひかり・ドコモ光の比べ方 →</strong><span>戸建て月額・提供エリア・セット割を3回線で並べて確認する</span></a>
         {AREA_PAGES.filter(p => p.area !== area).map(p => <a key={p.area} href={p.path}><strong>{p.title} →</strong><span>スマホ別のおすすめとセット割</span></a>)}</div>
     </section>
   </Shell>;
