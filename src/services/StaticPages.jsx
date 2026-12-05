@@ -109,6 +109,9 @@ export function HikariAreaPage({ area, env = {} }) {
   const availableIds = new Set(available.map(s => s.id));
   const candidates = [...new Map(picks.flatMap(p => [p.house.service, p.mansion.service])
     .filter(s => availableIds.has(s.id)).map(s => [s.id, s])).values()];
+  const midTargets = ['nuro-hikari', 'au-hikari', 'docomo-hikari']
+    .map(id => HIKARI_SERVICES.find(s => s.id === id))
+    .filter(s => s && availableIds.has(s.id));
   const pickName = r => availableIds.has(r.service.id)
     ? <a className="sv-service-link" href={`#service-${r.service.id}`}><b>{r.service.name}</b></a>
     : <b>{r.service.name}</b>;
@@ -126,6 +129,11 @@ export function HikariAreaPage({ area, env = {} }) {
       <p className="sv-note">候補の公式サイトで、住所・建物ごとの提供状況を確認できます。</p>
       <div className="sv-cta-row">{candidates.map(s => <Cta key={s.id} service={s} env={env} placement="hikari-area-table" />)}</div>
       <p className="sv-note">セット割と提供エリア、標準プランの月額目安から出した結果です。実際に申し込めるかは住所・建物で変わるため、各社の公式サイトで提供状況を確認してください。</p>
+    </section>
+    <section className="sv-wrap sv-guide">
+      <h2>3回線の公式サイトで提供状況を確認する</h2>
+      <p className="sv-note">NURO光・auひかり・ドコモ光は、住所・建物ごとに申し込めるかどうかが変わります。公式サイトで提供状況を確認してください。</p>
+      <div className="sv-cta-row">{midTargets.map(s => <Cta key={s.id} service={s} env={env} placement="hikari-area-mid" />)}</div>
     </section>
     <section className="sv-wrap sv-guide">
       <h2>{label}で申し込める主な光回線</h2>
