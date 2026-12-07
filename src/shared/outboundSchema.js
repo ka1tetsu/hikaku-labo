@@ -40,6 +40,7 @@ export const PAGE_IDS = Object.freeze({
   '/guides/hikari-single-guide/': 'guide-hikari-single-guide',
   '/guides/hikari-compare/': 'guide-hikari-compare',
   '/guides/hikari-switch/': 'guide-hikari-switch',
+  '/guides/sim-switch/': 'guide-sim-switch',
   '/guides/database-free/': 'guide-database-free',
   '/guides/shinkansen-reservation/': 'guide-shinkansen-reservation',
   '/en/': 'en', '/en/systeme-io-vs-thinkific/': 'en-systeme-io-vs-thinkific',
