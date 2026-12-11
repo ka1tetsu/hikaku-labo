@@ -53,6 +53,8 @@ export default defineConfig({
         'guide-nisa-howto': fileURLToPath(new URL('./guides/nisa-howto/index.html', import.meta.url)),
         'guide-dividend-tax': fileURLToPath(new URL('./guides/dividend-tax/index.html', import.meta.url)),
         'guide-securities-campaign': fileURLToPath(new URL('./guides/securities-campaign/index.html', import.meta.url)),
+        'markets': fileURLToPath(new URL('./markets/index.html', import.meta.url)),
+        'markets-kankoju-2026-11-30': fileURLToPath(new URL('./markets/kankoju/2026-11-30/index.html', import.meta.url)),
       },
     },
   },

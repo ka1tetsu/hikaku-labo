@@ -1,0 +1,519 @@
+{
+ "edition": "2026-11-30",
+ "asOf": "2026-11-27",
+ "generatedAt": "2026-11-30T02:30:56.891Z",
+ "window": {
+  "from": "2026-08-30",
+  "to": "2026-11-27",
+  "days": 90
+ },
+ "signals": [
+  {
+   "code": "9867",
+   "name": "ソレキア株式会社",
+   "industry": "卸売業",
+   "capitalMillionYen": 2293,
+   "kind": "surge",
+   "recent": {
+    "count": 2,
+    "amount": 675156820
+   },
+   "baseline": {
+    "count": 0.62,
+    "amount": 7948773
+   },
+   "ratio": null,
+   "salesOkuYen": null,
+   "salesPct": null,
+   "score": 7.473,
+   "awards": [
+    {
+     "id": "0000000000000610080",
+     "title": "衆議院ＬＡＮ用パーソナルコンピュータ一式に係る機器等の賃貸借及び保守",
+     "date": "2026-11-04",
+     "amount": 669545360,
+     "orgCode": "A1",
+     "categoryCode": "8002040",
+     "winner": "ソレキア株式会社",
+     "jcn": "1010801004073"
+    },
+    {
+     "id": "0000000000000628450",
+     "title": "証拠データ抽出・解析用 ソフトウェアライセンスの供給",
+     "date": "2026-11-27",
+     "amount": 5611460,
+     "orgCode": "L2",
+     "categoryCode": "8002010",
+     "winner": "ソレキア株式会社",
+     "jcn": "1010801004073"
+    }
+   ]
+  },
+  {
+   "code": "6367",
+   "name": "ダイキン工業株式会社",
+   "industry": "機械",
+   "capitalMillionYen": 85032,
+   "kind": "new",
+   "recent": {
+    "count": 1,
+    "amount": 282000000
+   },
+   "baseline": {
+    "count": 0,
+    "amount": 0
+   },
+   "ratio": null,
+   "salesOkuYen": 47000,
+   "salesPct": 0.01,
+   "score": 4.772,
+   "awards": [
+    {
+     "id": "0000000000000617585",
+     "title": "火砲用弾薬の生産・技術基盤の拡充に係る検討作業",
+     "date": "2026-08-31",
+     "amount": 282000000,
+     "orgCode": "U1",
+     "categoryCode": "8002010",
+     "winner": "ダイキン工業株式会社",
+     "jcn": "8120001059660"
+    }
+   ]
+  },
+  {
+   "code": "9506",
+   "name": "東北電力株式会社",
+   "industry": "電気・ガス業",
+   "capitalMillionYen": 251441,
+   "kind": "surge",
+   "recent": {
+    "count": 3,
+    "amount": 157906681
+   },
+   "baseline": {
+    "count": 0.12,
+    "amount": 13872675
+   },
+   "ratio": 11.38,
+   "salesOkuYen": null,
+   "salesPct": null,
+   "score": 4.707,
+   "awards": [
+    {
+     "id": "0000000000000624536",
+     "title": "東京出入国在留管理局庁舎ほか２庁舎で使用する電力需給契約",
+     "date": "2026-10-28",
+     "amount": 90068848,
+     "orgCode": "L1",
+     "categoryCode": "8002010",
+     "winner": "東北電力株式会社",
+     "jcn": "4370001011311"
+    },
+    {
+     "id": "0000000000000616517",
+     "title": "牛久法務総合庁舎及び茨城農芸学院等で使用する電気",
+     "date": "2026-10-27",
+     "amount": 47852017,
+     "orgCode": "L1",
+     "categoryCode": "8002010",
+     "winner": "東北電力株式会社",
+     "jcn": "4370001011311"
+    },
+    {
+     "id": "0000000000000614809",
+     "title": "新潟地方裁判所庁舎、新潟家庭裁判所庁舎等で使用する電気の購入（高圧電力）",
+     "date": "2026-09-18",
+     "amount": 19985816,
+     "orgCode": "D1",
+     "categoryCode": "8002010",
+     "winner": "東北電力株式会社",
+     "jcn": "4370001011311"
+    }
+   ]
+  },
+  {
+   "code": "9682",
+   "name": "株式会社ＤＴＳ",
+   "industry": "情報・通信業",
+   "capitalMillionYen": 6113,
+   "kind": "new",
+   "recent": {
+    "count": 1,
+    "amount": 210000000
+   },
+   "baseline": {
+    "count": 0,
+    "amount": 0
+   },
+   "ratio": null,
+   "salesOkuYen": null,
+   "salesPct": null,
+   "score": 4.644,
+   "awards": [
+    {
+     "id": "0000000000000607695",
+     "title": "令和８年度～令和９年度 旅費等内部管理業務共通システムの運用業務",
+     "date": "2026-11-05",
+     "amount": 210000000,
+     "orgCode": "W1",
+     "categoryCode": "8002040",
+     "winner": "株式会社ＤＴＳ",
+     "jcn": "9010401018458"
+    }
+   ]
+  },
+  {
+   "code": "228A",
+   "name": "株式会社オプロ",
+   "industry": "情報・通信業",
+   "capitalMillionYen": 98,
+   "kind": "surge",
+   "recent": {
+    "count": 1,
+    "amount": 90012720
+   },
+   "baseline": {
+    "count": 0.12,
+    "amount": 6181821
+   },
+   "ratio": null,
+   "salesOkuYen": null,
+   "salesPct": null,
+   "score": 4.124,
+   "awards": [
+    {
+     "id": "0000000000000625600",
+     "title": "令和8年度デジタル認証サービスの利用申込等に係るCRMツールの見直し及び移行支援に係る業務",
+     "date": "2026-11-24",
+     "amount": 90012720,
+     "orgCode": "W1",
+     "categoryCode": "8004030",
+     "winner": "株式会社オプロ",
+     "jcn": "2010401054559"
+    }
+   ]
+  },
+  {
+   "code": "6070",
+   "name": "キャリアリンク株式会社",
+   "industry": "サービス業",
+   "capitalMillionYen": 424,
+   "kind": "surge",
+   "recent": {
+    "count": 1,
+    "amount": 85550000
+   },
+   "baseline": {
+    "count": 0.25,
+    "amount": 2045228
+   },
+   "ratio": null,
+   "salesOkuYen": null,
+   "salesPct": null,
+   "score": 4.029,
+   "awards": [
+    {
+     "id": "0000000000000627608",
+     "title": "就業者負担軽減支援金制度コールセンター業務",
+     "date": "2026-11-04",
+     "amount": 85550000,
+     "orgCode": "J1",
+     "categoryCode": "8002010",
+     "winner": "キャリアリンク株式会社",
+     "jcn": "2011101023151"
+    }
+   ]
+  },
+  {
+   "code": "4447",
+   "name": "株式会社ピー・ビーシステムズ",
+   "industry": "情報・通信業",
+   "capitalMillionYen": 350,
+   "kind": "new",
+   "recent": {
+    "count": 1,
+    "amount": 32759500
+   },
+   "baseline": {
+    "count": 0,
+    "amount": 0
+   },
+   "ratio": null,
+   "salesOkuYen": null,
+   "salesPct": null,
+   "score": 3.837,
+   "awards": [
+    {
+     "id": "0000000000000616224",
+     "title": "セキュリティ機能対応PDF編集ソフト購入",
+     "date": "2026-10-15",
+     "amount": 32759500,
+     "orgCode": "S1",
+     "categoryCode": "8002010",
+     "winner": "株式会社ピー・ビーシステムズ",
+     "jcn": "2290001015909"
+    }
+   ]
+  },
+  {
+   "code": "1939",
+   "name": "株式会社四電工",
+   "industry": "建設業",
+   "capitalMillionYen": 3451,
+   "kind": "new",
+   "recent": {
+    "count": 1,
+    "amount": 32700000
+   },
+   "baseline": {
+    "count": 0,
+    "amount": 0
+   },
+   "ratio": null,
+   "salesOkuYen": null,
+   "salesPct": null,
+   "score": 3.836,
+   "awards": [
+    {
+     "id": "0000000000000626351",
+     "title": "土佐沖ノ島送受信所鉄塔等撤去工事",
+     "date": "2026-11-04",
+     "amount": 32700000,
+     "orgCode": "S5",
+     "categoryCode": "8002010",
+     "winner": "株式会社四電工",
+     "jcn": "7470001004244"
+    }
+   ]
+  },
+  {
+   "code": "8015",
+   "name": "豊田通商株式会社",
+   "industry": "卸売業",
+   "capitalMillionYen": 64936,
+   "kind": "surge",
+   "recent": {
+    "count": 1,
+    "amount": 153400000
+   },
+   "baseline": {
+    "count": 0.37,
+    "amount": 24455860
+   },
+   "ratio": 6.27,
+   "salesOkuYen": null,
+   "salesPct": null,
+   "score": 3.835,
+   "awards": [
+    {
+     "id": "0000000000000613045",
+     "title": "08-0049-0188　ウズベキスタン共和国におけるオールフォトニクス・ネットワーク(ＡＰＮ)の実証事業に係る調査の請負",
+     "date": "2026-09-02",
+     "amount": 153400000,
+     "orgCode": "K1",
+     "categoryCode": "8002040",
+     "winner": "豊田通商株式会社",
+     "jcn": "6180001031731"
+    }
+   ]
+  },
+  {
+   "code": "5801",
+   "name": "古河電気工業株式会社",
+   "industry": "非鉄金属",
+   "capitalMillionYen": 69395,
+   "kind": "surge",
+   "recent": {
+    "count": 4,
+    "amount": 97760000
+   },
+   "baseline": {
+    "count": 1.5,
+    "amount": 14285000
+   },
+   "ratio": 6.84,
+   "salesOkuYen": 12000,
+   "salesPct": 0.01,
+   "score": 3.765,
+   "awards": [
+    {
+     "id": "0000000000000609179",
+     "title": "令和８年度　光ファイバ線路管理装置製造",
+     "date": "2026-09-04",
+     "amount": 65000000,
+     "orgCode": "S1",
+     "categoryCode": "8002010",
+     "winner": "古河電気工業株式会社",
+     "jcn": "5010001008796"
+    },
+    {
+     "id": "0000000000000625106",
+     "title": "光ファイバ線路監視装置外改修",
+     "date": "2026-11-05",
+     "amount": 14060000,
+     "orgCode": "S1",
+     "categoryCode": "8002010",
+     "winner": "古河電気工業株式会社",
+     "jcn": "5010001008796"
+    },
+    {
+     "id": "0000000000000628081",
+     "title": "【関東地方整備局　二瀬ダム管理所】　Ｒ８二瀬ダム光ファイバ線路監視装置１式製造",
+     "date": "2026-11-26",
+     "amount": 9900000,
+     "orgCode": "S1",
+     "categoryCode": "8002010",
+     "winner": "古河電気工業株式会社",
+     "jcn": "5010001008796"
+    },
+    {
+     "id": "0000000000000625170",
+     "title": "令和８年度　徳島光ファイバ線路測定装置製造",
+     "date": "2026-10-30",
+     "amount": 8800000,
+     "orgCode": "S1",
+     "categoryCode": "8002010",
+     "winner": "古河電気工業株式会社",
+     "jcn": "5010001008796"
+    }
+   ]
+  },
+  {
+   "code": "9509",
+   "name": "北海道電力株式会社",
+   "industry": "電気・ガス業",
+   "capitalMillionYen": 114291,
+   "kind": "surge",
+   "recent": {
+    "count": 4,
+    "amount": 296550393
+   },
+   "baseline": {
+    "count": 1.97,
+    "amount": 66385585
+   },
+   "ratio": 4.47,
+   "salesOkuYen": null,
+   "salesPct": null,
+   "score": 3.631,
+   "awards": [
+    {
+     "id": "0000000000000613867",
+     "title": "電気買入（小樽海上保安部陸電施設ほか21箇所）",
+     "date": "2026-09-08",
+     "amount": 210052265,
+     "orgCode": "S5",
+     "categoryCode": "8002010",
+     "winner": "北海道電力株式会社",
+     "jcn": "4430001022351"
+    },
+    {
+     "id": "0000000000000612920",
+     "title": "帯広開発建設部管内　道路附属物で使用する電気（低圧）",
+     "date": "2026-09-09",
+     "amount": 32219320,
+     "orgCode": "S1",
+     "categoryCode": "8002010",
+     "winner": "北海道電力株式会社",
+     "jcn": "4430001022351"
+    },
+    {
+     "id": "0000000000000612680",
+     "title": "帯広開発建設部管内　庁舎外で使用する電気（低圧）",
+     "date": "2026-09-09",
+     "amount": 31465094,
+     "orgCode": "S1",
+     "categoryCode": "8002010",
+     "winner": "北海道電力株式会社",
+     "jcn": "4430001022351"
+    },
+    {
+     "id": "0000000000000624513",
+     "title": "旭川開発建設部管内　道路附属物等で使用する電気（低圧）",
+     "date": "2026-11-25",
+     "amount": 22813714,
+     "orgCode": "S1",
+     "categoryCode": "8002010",
+     "winner": "北海道電力株式会社",
+     "jcn": "4430001022351"
+    }
+   ]
+  },
+  {
+   "code": "8174",
+   "name": "日本瓦斯株式会社",
+   "industry": "小売業",
+   "capitalMillionYen": 7070,
+   "kind": "surge",
+   "recent": {
+    "count": 3,
+    "amount": 181736487
+   },
+   "baseline": {
+    "count": 2.47,
+    "amount": 57263715
+   },
+   "ratio": 3.17,
+   "salesOkuYen": null,
+   "salesPct": null,
+   "score": 2.926,
+   "awards": [
+    {
+     "id": "0000000000000619044",
+     "title": "税務大学校和光校舎及び関東信越研修所において使用するガスの調達",
+     "date": "2026-10-29",
+     "amount": 101726500,
+     "orgCode": "N2",
+     "categoryCode": "8002010",
+     "winner": "日本瓦斯株式会社",
+     "jcn": "9010001061924"
+    },
+    {
+     "id": "0000000000000622727",
+     "title": "参議院庁舎で使用するガスの需給",
+     "date": "2026-11-05",
+     "amount": 68152713,
+     "orgCode": "B1",
+     "categoryCode": "8002010",
+     "winner": "日本瓦斯株式会社",
+     "jcn": "9010001061924"
+    },
+    {
+     "id": "0000000000000617858",
+     "title": "九段合同庁舎で使用するガス",
+     "date": "2026-09-30",
+     "amount": 11857274,
+     "orgCode": "L2",
+     "categoryCode": "8002010",
+     "winner": "日本瓦斯株式会社",
+     "jcn": "9010001061924"
+    }
+   ]
+  }
+ ],
+ "stats": {
+  "awardsScanned": 87410,
+  "listedAwards": 6578,
+  "listedCompanies": 3805,
+  "companiesWithAwards": 463
+ },
+ "sources": [
+  {
+   "name": "調達ポータル 落札実績オープンデータ(デジタル庁)",
+   "url": "https://www.p-portal.go.jp/",
+   "note": "出典:調達ポータル(https://www.p-portal.go.jp/)の落札実績オープンデータをもとに vivldatabase が上場企業への紐づけ・集計等の加工を行って作成。国が作成したものではありません。"
+  },
+  {
+   "name": "EDINETコードリスト(金融庁)",
+   "url": "https://disclosure2.edinet-fsa.go.jp/",
+   "note": "上場企業の証券コードと法人番号の対応に使用(出典:EDINET。加工して利用)。"
+  }
+ ],
+ "vivlicaUpdated": "2026-12-11",
+ "commentary": [
+  "<strong>ソレキア（9867）：</strong>11月4日に、衆議院のLAN用パソコン一式の賃貸借と保守を6億6,955万円で落札しました。過去2年の基準は90日あたり795万円で、1件で直近90日の落札額のほぼすべてを占めます。この調達は2026年9月7日に公告され、総合評価方式で11月4日に開札されています（<a href=\"https://www.jetro.go.jp/gov_procurement/national/articles/402132/2026090700010001.html\">JETRO 政府公共調達データベースの公告</a>）。借入期間は入札説明書によるとされており、複数年にわたる契約の可能性があります。",
+  "<strong>ダイキン工業（6367）：</strong>過去2年に国の落札がなかった会社で、8月31日に「火砲用弾薬の生産・技術基盤の拡充に係る検討作業」を2億8,200万円で落札しました。金額は今回の12社で3番目に大きい一方、売上高に対しては0.01%です。金額の大きさと会社への影響の大きさは分けて見る必要があります。",
+  "<strong>電力・ガスの3社：</strong>北海道電力（9509）・東北電力（9506）・日本瓦斯（8174）の落札は、いずれも庁舎や道路附属物などで使う電気・ガスの購入契約です。機器やシステムの受注とは性格が違い、入札の時期によって金額が動きます。",
+  "<strong>DTS（9682）：</strong>「令和8年度～令和9年度 旅費等内部管理業務共通システムの運用業務」の2億1,000万円は、件名のとおり2年度分の契約です。落札額がそのまま1年の売上になるわけではない例です。"
+ ]
+}
