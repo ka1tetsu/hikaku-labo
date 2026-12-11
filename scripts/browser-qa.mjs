@@ -7,7 +7,7 @@ import { isolateQaNetwork } from './qa-network-isolation.mjs';
 
 const origin=process.env.BROWSER_QA_ORIGIN || 'http://127.0.0.1:4173';
 const out=process.env.BROWSER_QA_OUT || 'artifacts/browser-qa';
-const routes=['/','/compare/','/sim/','/hikari/','/card/','/hoken/','/life/','/tools/','/travel/','/travel/hotels/','/guides/travel-budget/','/guides/travel-total-cost/','/guides/hotel-cancellation/','/guides/lodging-tax/','/guides/long-weekends/','/guides/website-tools/','/markets/','/markets/kankoju/2026-11-30/','/markets/kankoju/companies/','/guides/large-holding/'];
+const routes=['/','/compare/','/sim/','/hikari/','/card/','/hoken/','/life/','/tools/','/travel/','/travel/hotels/','/guides/travel-budget/','/guides/travel-total-cost/','/guides/hotel-cancellation/','/guides/lodging-tax/','/guides/long-weekends/','/guides/website-tools/','/markets/','/markets/kankoju/2026-11-30/','/markets/kankoju/companies/','/guides/large-holding/','/guides/hikari-3year-cost/','/guides/au-hikari-price-2027/','/guides/hikari-cancel-fee/','/guides/stock-fee-calculator/'];
 const viewports=[{name:'mobile',width:375,height:812},{name:'tablet',width:768,height:1024},{name:'desktop',width:1440,height:900}];
 const snapshots=new Set(['/','/compare/','/sim/','/tools/','/travel/','/guides/hotel-cancellation/']);
 const failures=[];

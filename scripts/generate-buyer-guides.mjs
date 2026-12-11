@@ -1,0 +1,312 @@
+// Generates the decision-stage guides (光回線の総額・値上げ・解約金、証券の手数料計算).
+// Every figure comes from FACTS below, which records the official page and the
+// date it was checked. Tables are computed from FACTS so the prose, the tables
+// and the tests cannot drift apart.
+//
+//   node scripts/generate-buyer-guides.mjs
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PUBLIC_AFFILIATE_LINKS } from '../src/shared/publicAffiliateLinks.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const UPDATED = '2026-12-11';
+
+export const FACTS = {
+  docomo: {
+    name: 'ドコモ光', checkedAt: '2026-12-11', sourceUrl: 'https://www.docomo.ne.jp/hikari/charge/',
+    houseA: 5720, mansionA: 4400, houseNoTerm: 7370, tenGigaA: 6380,
+    fee: 4950, construction: 28600, weekendConstruction: 3300,
+    cancel: { house: 5500, mansion: 4180, tenGiga: 5500 }, termMonths: 24,
+    setDiscountMax: 1210,
+  },
+  au: {
+    name: 'auひかり', checkedAt: '2026-12-11', sourceUrl: 'https://www.au.com/internet/auhikari_1g/charge/zuttogigatoku/',
+    // ずっとギガ得プラン（戸建て）。各種割引適用時。2027年1月利用分から改定。
+    netOnlyNow: 5610, netPhoneNow: 6380,
+    netOnly2027: [5940, 5830, 5720], netPhone2027: [6710, 6600, 6490],
+    registration: 4950, initial: 48950, initialInstallments: 35,
+    cancel: 4730, termMonths: 36,
+    setDiscount: 1100, setDiscountUrl: 'https://www.au.com/mobile/charge/charge-discount/smartvalue/',
+  },
+  nuro: {
+    name: 'NURO 光', checkedAt: '2026-12-11', sourceUrl: 'https://support.nuro.jp/faqsupport/nuro/web/knowledge6991.html',
+    constructionUrl: 'https://support.nuro.jp/faqsupport/nuro/web/knowledge6872.html',
+    cancel: [
+      ['NURO 光(H)', '3年', 3643], ['NURO 光 10ギガ(H)', '3年', 4523], ['NURO 光(M)', '3年', 2653],
+      ['NURO 光 10ギガ(M)', '3年', 4193], ['NURO 光 2ギガ(3年契約)', '3年', 3850], ['NURO 光 2ギガ(2年契約)', '2年', 3740],
+    ],
+    // (H)・(M) の基本工事費55,000円は36回払いで、同額が毎月割引される。途中解約で残債を一括請求。
+    construction: { total: 55000, months: 36, first: 1555, rest: 1527 },
+  },
+  dmm: {
+    name: 'DMM 株', checkedAt: '2026-12-11', sourceUrl: 'https://kabu.dmm.com/commission/',
+    // 1約定ごと（税込）：[上限額, 手数料]
+    tiers: [[50000, 55], [100000, 88], [200000, 106], [500000, 198], [1000000, 374], [1500000, 440], [3000000, 660], [Infinity, 880]],
+  },
+  matsui: {
+    name: '松井証券', checkedAt: '2026-12-11', sourceUrl: 'https://www.matsui.co.jp/fee/',
+  },
+};
+
+// ---------- calculations ----------
+export const yen = n => `${Math.round(n).toLocaleString('ja-JP')}円`;
+
+export function docomoThreeYear() {
+  const d = FACTS.docomo;
+  return d.houseA * 36 + d.fee + d.construction;
+}
+export function auThreeYear({ phone = false } = {}) {
+  const a = FACTS.au;
+  const monthly = phone ? a.netPhone2027 : a.netOnly2027;
+  return monthly.reduce((sum, m) => sum + m * 12, 0) + a.registration;
+}
+export function withSetDiscount(lines) {
+  const d = FACTS.docomo; const a = FACTS.au;
+  return {
+    docomo: docomoThreeYear() - d.setDiscountMax * 36 * lines,
+    au: (lines === 0 ? auThreeYear() : auThreeYear({ phone: true })) - a.setDiscount * 36 * lines,
+  };
+}
+export function nuroConstructionLeft(monthsUsed) {
+  const c = FACTS.nuro.construction;
+  if (monthsUsed <= 0) return c.total;
+  if (monthsUsed >= c.months) return 0;
+  return c.total - c.first - c.rest * (monthsUsed - 1);
+}
+export function dmmFee(amount) {
+  return FACTS.dmm.tiers.find(([cap]) => amount <= cap)[1];
+}
+export function matsuiFee(dayTotal) {
+  if (dayTotal <= 500000) return 0;
+  if (dayTotal > 100000000) return 110000;
+  return Math.ceil(dayTotal / 1000000) * 1100;
+}
+
+// ---------- shell ----------
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function cta(id, label, { section, placement }) {
+  const href = PUBLIC_AFFILIATE_LINKS[id];
+  if (!href) throw new Error(`No approved affiliate link for ${id}`);
+  return `<a class="cta" href="${href}" target="_blank" rel="sponsored noopener" data-track="outbound" data-section="${section}" data-merchant="${id}" data-placement="${placement}" data-sponsored="true">${esc(label)} ↗（PR）</a>`;
+}
+
+function table(caption, head, rows) {
+  return `<div class="table-scroll" role="region" aria-label="${esc(caption)}" tabindex="0"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+function page({ slug, title, short, description, eyebrow, section, icon, lead, checked, body, sources, aside, concierge }) {
+  const url = `https://vivlica.com/guides/${slug}/`;
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Vivlica', item: 'https://vivlica.com/' },
+      { '@type': 'ListItem', position: 2, name: '選び方ガイド', item: 'https://vivlica.com/guides/' },
+      { '@type': 'ListItem', position: 3, name: short, item: url }] },
+    { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, inLanguage: 'ja', dateModified: UPDATED, mainEntityOfPage: url,
+      image: 'https://vivlica.com/og/default.png', author: { '@type': 'Organization', name: 'Vivlica', url: 'https://vivlica.com/' }, publisher: { '@type': 'Organization', name: 'Vivlica', url: 'https://vivlica.com/' } },
+  ];
+  return `<!doctype html>
+<!-- impeccable-disable flat-type-hierarchy: shared production stylesheet /guides.css provides h1 32-52px, h2 26px and h3 18px; static source scanner cannot resolve the root-relative linked asset -->
+<!-- Generated by scripts/generate-buyer-guides.mjs. Edit FACTS there, not this file. -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#145d48">
+<title>${esc(title)}｜Vivlica</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="article"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="${esc(title)}｜Vivlica"><meta property="og:description" content="${esc(description)}">
+<link rel="icon" type="image/svg+xml" href="/icons/tabler/${icon}.svg"><link rel="stylesheet" href="/guides.css"><meta property="og:site_name" content="Vivlica"/>
+<meta property="og:url" content="${url}"/>
+<meta property="og:image" content="https://vivlica.com/og/default.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
+</head>
+<body data-concierge-section="${concierge}"><a href="#article" class="skip">本文へ移動</a><nav><div class="wrap"><a class="logo" href="/">✳ Vivlica</a><div class="links"><a href="/">商品価格比較</a><a href="/hikari/">光回線比較</a><a href="/securities/">証券・FX比較</a><a href="/guides/">選び方ガイド</a></div></div></nav>
+<header class="hero"><div class="wrap"><div class="eyebrow">${eyebrow}</div><h1>${esc(title)}</h1><p class="note">PR（広告を含みます）：このガイドには広告リンクが含まれ、リンクを経由して申込みや口座開設が成立した場合、当サイトが報酬を受け取ることがあります。計算と掲載の順番に広告報酬は使用していません。</p><p class="lead">${lead}</p><p class="meta">Vivlica編集ガイド / 更新 ${UPDATED} / ${checked}</p></div></header>
+<div class="wrap layout"><main id="article"><article>${body}
+<h2>出典</h2><ul>${sources.map(([label, href]) => `<li><a href="${href}" rel="noopener" target="_blank">${esc(label)}</a></li>`).join('')}</ul>
+</article></main><aside aria-label="関連ガイド">${aside.map(([href, h, p, link]) => `<div class="card"><h2>${esc(h)}</h2><p>${esc(p)}</p><a href="${href}">${esc(link)}</a></div>`).join('')}</aside></div>
+<footer><div class="wrap">© 2026 Vivlica。広告リンクを含む場合があります。広告に依存せず比較条件を説明します。 <a href="/">サイトトップ</a></div><p><a href="/about/">Vivlicaについて</a> · <a href="/editorial-policy/">比較・広告の方針</a> · <a href="/privacy/">プライバシー</a> · <a href="/guides/">選び方ガイド一覧</a></p></footer><script type="module" src="/src/shared/conciergeMount.jsx"></script><script type="module" src="/src/shared/adsenseGuide.js"></script></body></html>
+`;
+}
+
+const HIKARI_ASIDE = [
+  ['/hikari/', '光回線を条件で比べる', '住所の地域、スマホの会社、戸建てかマンションかで候補を絞れます。', '光回線比較へ'],
+  ['/guides/hikari-compare/', 'NURO光・auひかり・ドコモ光の比べ方', '月額、提供エリア、セット割の順に整理しています。', '比べ方のガイドへ'],
+  ['/guides/hikari-switch/', '光回線の乗り換え手順', '解約と開通の順番、工事日の決め方。', '乗り換えガイドへ'],
+  ['/guides/', '選び方ガイド一覧', 'テーマ別にガイドをまとめています。', '選び方ガイド一覧へ'],
+];
+
+// ---------- pages ----------
+export function hikariThreeYearPage() {
+  const d = FACTS.docomo; const a = FACTS.au;
+  const dTotal = docomoThreeYear(); const aTotal = auThreeYear();
+  const lineRows = [0, 1, 2, 3, 4].map(n => {
+    const r = withSetDiscount(n);
+    const cheaper = r.docomo < r.au ? 'ドコモ光' : 'auひかり';
+    return [`${n}回線`, yen(r.docomo), yen(r.au), `${cheaper}が${yen(Math.abs(r.docomo - r.au))}少ない`];
+  });
+  const body = `<h2>先に結論：スマホのセット割がなければauひかり、ドコモのスマホが2回線以上ならドコモ光が少なくなる計算</h2>
+<p>戸建て・1ギガの標準プランで、月額と初期費用を36か月分足しました。スマホのセット割を使わない場合、auひかりのほうが${yen(dTotal - aTotal)}少なくなります。ドコモのスマホが家族で2回線以上あり、セット割の最大額が受けられる場合は、ドコモ光のほうが少なくなります。auひかりは提供されていない地域があるため、先に住所で申し込めるかを確認してください。</p>
+<div class="endcta"><h3>公式サイトで住所と最新の料金を確認</h3><p>申込前に、提供エリアと工事費、キャンペーンの条件を公式で確認してください。</p>${cta('au-hikari', 'auひかりの公式サイト', { section: 'life', placement: 'guide-3y-top' })} ${cta('docomo-hikari', 'ドコモ光の公式サイト', { section: 'life', placement: 'guide-3y-top' })}</div>
+<h2>36か月の総額（スマホのセット割なし）</h2>
+<p>auひかりは2027年1月利用分から月額が改定されるため、2027年1月に使い始める場合の新しい料金で計算しています。</p>
+${table('36か月の総額', ['項目', 'ドコモ光（タイプA・2年定期）', 'auひかり（ずっとギガ得・ネットのみ）'], [
+  ['月額', `${yen(d.houseA)}（36か月同額）`, `1年目${yen(a.netOnly2027[0])}／2年目${yen(a.netOnly2027[1])}／3年目${yen(a.netOnly2027[2])}`],
+  ['月額の36か月分', yen(d.houseA * 36), yen(a.netOnly2027.reduce((s, m) => s + m * 12, 0))],
+  ['契約時の手数料', `契約事務手数料 ${yen(d.fee)}`, `新規登録料 ${yen(a.registration)}`],
+  ['工事費', `${yen(d.construction)}（新規・代表例。土日祝は${yen(d.weekendConstruction)}加算）`, `初期費用${yen(a.initial)}は「初期費用相当額割引」の適用で0円`],
+  ['<strong>36か月の総額</strong>', `<strong>${yen(dTotal)}</strong>`, `<strong>${yen(aTotal)}</strong>`],
+])}
+<p>auひかりの月額は、au one netの口座振替・クレジットカード割引などの割引を適用したときの金額です。ドコモ光の工事費は設備によって変わる場合があります。どちらもキャンペーンや工事費の割引は時期で変わるため、この計算には入れていません。</p>
+<h2>スマホのセット割を入れた総額</h2>
+<p>ドコモ光セット割は、ドコモ MAX・ドコモ ポイ活 MAXなどの対象プランで1回線あたり最大${yen(d.setDiscountMax)}／月です。auスマートバリューは、auバリューリンクプランなどの対象プランで1回線あたり${yen(a.setDiscount)}／月で、ネットと電話のセット利用が条件のため、auひかりは「ネット＋電話」の料金（1年目${yen(a.netPhone2027[0])}）で計算しています。電話を付けるとユニバーサルサービス料が別にかかります。</p>
+${table('セット割の回線数別の36か月の総額', ['対象スマホの回線数', 'ドコモ光', 'auひかり', '差'], lineRows)}
+<p>この表は、各社が公表している割引の最大額が36か月続いた場合の計算例です。割引額はスマホの料金プランで変わり、対象外のプランもあります。家族のスマホのプランを確認してから比べてください。</p>
+<h2>エリアと申込前の確認</h2>
+<ul><li><strong>auひかり。</strong>戸建ては東海・関西・沖縄では提供されていない地域が多く、住所での確認が先です。</li><li><strong>ドコモ光。</strong>フレッツ光の設備を使うため、全国の多くの地域で申し込めます。</li><li><strong>契約期間。</strong>ドコモ光は2年、auひかりは3年の自動更新です。途中で解約すると解約金がかかります（<a href="/guides/hikari-cancel-fee/">解約金と無料で解約できる月</a>）。</li></ul>
+<div class="endcta"><h3>申込前に公式で条件を確認</h3><p>月額、工事費、セット割の条件は変わることがあります。申込前に公式サイトで確認してください。</p>${cta('au-hikari', 'auひかりの公式サイト', { section: 'life', placement: 'guide-3y-end' })} ${cta('docomo-hikari', 'ドコモ光の公式サイト', { section: 'life', placement: 'guide-3y-end' })}</div>`;
+  return page({
+    slug: 'hikari-3year-cost', short: 'ドコモ光とauひかりの3年総額',
+    title: 'ドコモ光とauひかりの3年総額：戸建ての月額・工事費・セット割で計算',
+    description: `ドコモ光とauひかり（戸建て・1ギガ）の36か月の総額を、公式の月額・工事費・手数料から計算。セット割なしならauひかり${yen(aTotal)}、ドコモ光${yen(dTotal)}。スマホの回線数別の計算表つき。`,
+    eyebrow: 'COST CALCULATION', section: 'life', icon: 'layout-grid', concierge: 'life',
+    lead: '光回線は月額だけでなく、工事費と手数料、スマホのセット割まで足すと順番が変わります。ドコモ光とauひかりの戸建てプランを、公式の料金で36か月分計算しました。',
+    checked: `料金は${d.checkedAt}に各社の公式サイトで確認しました。申込みの可否と最終条件は各社の公式サイトで確認してください。`,
+    body,
+    sources: [['ドコモ光 料金プラン（NTTドコモ）', d.sourceUrl], ['auひかり ずっとギガ得プラン 料金（KDDI）', a.sourceUrl], ['auスマートバリュー（KDDI）', a.setDiscountUrl]],
+    aside: HIKARI_ASIDE,
+  });
+}
+
+export function auPriceRevisionPage() {
+  const a = FACTS.au; const d = FACTS.docomo;
+  const up = a.netOnly2027[0] - a.netOnlyNow;
+  const switchCost = a.cancel + d.fee + d.construction;
+  const body = `<h2>何が変わるか</h2>
+<p>auひかりの「ずっとギガ得プラン」（戸建て）は、2027年1月利用分から月額が変わります。KDDIの料金ページでは、変わるのはネット利用料で、電話利用料とテレビ利用料は変わらないと案内されています。1年目の金額で比べると、ネットのみは${yen(a.netOnlyNow)}から${yen(a.netOnly2027[0])}へ、月${yen(up)}上がります。</p>
+${table('ずっとギガ得プランの月額（戸建て・各種割引適用時）', ['プラン', '現在（1年目）', '2027年1月から 1年目', '2年目', '3年目以降'], [
+  ['ネットのみ', yen(a.netOnlyNow), yen(a.netOnly2027[0]), yen(a.netOnly2027[1]), yen(a.netOnly2027[2])],
+  ['ネット＋電話', yen(a.netPhoneNow), yen(a.netPhone2027[0]), yen(a.netPhone2027[1]), yen(a.netPhone2027[2])],
+])}
+<p>現在の料金の2年目・3年目以降の金額は、このページには載っていません。ここでは1年目どうしで差を出しています。</p>
+<h2>乗り換えたほうが安くなるか</h2>
+<p>月${yen(up)}の値上げは、36か月で${yen(up * 36)}です。一方、契約期間の途中で解約して別の回線に移ると、auひかりの契約解除料${yen(a.cancel)}に加えて、移る先の手数料と工事費がかかります。たとえばドコモ光（戸建て・新規）なら契約事務手数料${yen(d.fee)}と工事費${yen(d.construction)}（代表例）で、合計${yen(switchCost)}です。</p>
+<p>この例では、値上げ分より乗り換えの費用のほうが大きくなります。乗り換えを考えるなら、契約解除料がかからない更新月（契約満了月・翌月・翌々月）に合わせるのが目安です。auひかりを引っ越し先でも続ける場合は、契約解除料はかかりません。</p>
+<h2>これから申し込む人へ</h2>
+<p>2027年1月以降は、新しい月額で比べます。初期費用${yen(a.initial)}は「初期費用相当額割引」の適用で0円になると案内されています（2025年7月1日以降の申込みが対象）。他の回線と36か月の総額で比べた計算は<a href="/guides/hikari-3year-cost/">ドコモ光とauひかりの3年総額</a>にあります。</p>
+<div class="endcta"><h3>公式サイトで最新の料金を確認</h3><p>料金の改定内容と、住所で申し込めるかを公式で確認してください。</p>${cta('au-hikari', 'auひかりの公式サイト', { section: 'life', placement: 'guide-au-price-end' })} ${cta('docomo-hikari', 'ドコモ光の公式サイト', { section: 'life', placement: 'guide-au-price-end' })}</div>`;
+  return page({
+    slug: 'au-hikari-price-2027', short: 'auひかりの2027年1月の料金改定',
+    title: 'auひかりの2027年1月の料金改定：いくら上がるか、乗り換えの損得',
+    description: `auひかり ずっとギガ得プラン（戸建て）は2027年1月利用分からネット利用料が改定。1年目はネットのみ${yen(a.netOnlyNow)}→${yen(a.netOnly2027[0])}。36か月の値上げ分と、途中で乗り換える費用を公式の数字で比べます。`,
+    eyebrow: 'PRICE CHANGE', section: 'life', icon: 'layout-grid', concierge: 'life',
+    lead: 'auひかりの戸建てプランが2027年1月から値上げされます。いくら上がるのか、今すぐ乗り換えたほうが得なのかを、KDDIとドコモの公式の数字で計算しました。',
+    checked: `料金は${a.checkedAt}に各社の公式サイトで確認しました。最終条件は公式サイトで確認してください。`,
+    body,
+    sources: [['auひかり ずっとギガ得プラン 料金（KDDI）', a.sourceUrl], ['ドコモ光 料金プラン（NTTドコモ）', d.sourceUrl]],
+    aside: HIKARI_ASIDE,
+  });
+}
+
+export function hikariCancelFeePage() {
+  const d = FACTS.docomo; const a = FACTS.au; const n = FACTS.nuro;
+  const nuroRows = [12, 24].map(m => [`${m}か月で解約`, yen(nuroConstructionLeft(m)), yen(n.cancel[0][2]), yen(nuroConstructionLeft(m) + n.cancel[0][2])]);
+  const body = `<h2>3回線の契約解除料と無料で解約できる月</h2>
+<p>3回線とも、契約期間は自動で更新され、更新月以外に解約すると契約解除料がかかります。契約解除料がかからないのは、どれも契約満了月・翌月・翌々月の3か月間です。</p>
+${table('契約解除料（税込）', ['回線・プラン', '契約期間', '契約解除料'], [
+  ['ドコモ光 1ギガ（戸建て）', '2年', yen(d.cancel.house)],
+  ['ドコモ光 1ギガ（マンション）', '2年', yen(d.cancel.mansion)],
+  ['ドコモ光 10ギガ', '2年', yen(d.cancel.tenGiga)],
+  ['auひかり ずっとギガ得プラン', '3年', yen(a.cancel)],
+  ...n.cancel.map(([p, t, v]) => [p, t, yen(v)]),
+])}
+<p>ドコモ光の金額は2022年7月1日以降に申し込んだ場合です。auひかりは、引っ越し先でもauひかりを続ける場合は契約解除料がかかりません。</p>
+<h2>見落としやすい「工事費の残り」</h2>
+<p>NURO 光(H)・(M)の基本工事費${yen(n.construction.total)}は${n.construction.months}回払いで、毎月同じ額が割引されるため、${n.construction.months}か月使えば実質0円になります。途中で解約すると割引が終わり、残りを一括で請求されます。</p>
+${table('NURO 光(H)を途中で解約した場合', ['解約の時期', '工事費の残り', '契約解除料', '合計'], nuroRows)}
+<p>工事費の残りは、1か月目${yen(n.construction.first)}、2か月目以降${yen(n.construction.rest)}の支払いが済んだとして計算しています。auひかりの初期費用（35回払いを選んだ場合）の途中解約時の扱いは、公式で確認してください。</p>
+<h2>乗り換えの順番</h2>
+<ol><li>今の回線の契約満了月を、契約内容の通知や会員ページで確認する。</li><li>新しい回線の開通日を先に決め、開通してから今の回線を解約する。</li><li>工事費を分割で払っている場合は、残りの額を確認する。</li></ol>
+<p>詳しい手順は<a href="/guides/hikari-switch/">光回線の乗り換え手順</a>にまとめています。</p>
+<div class="endcta"><h3>乗り換え先の条件を公式で確認</h3><p>契約期間と解約金、工事費の扱いは申込前に公式で確認してください。</p>${cta('docomo-hikari', 'ドコモ光の公式サイト', { section: 'life', placement: 'guide-cancel-end' })} ${cta('au-hikari', 'auひかりの公式サイト', { section: 'life', placement: 'guide-cancel-end' })} ${cta('nuro-hikari', 'NURO 光の公式サイト', { section: 'life', placement: 'guide-cancel-end' })}</div>`;
+  return page({
+    slug: 'hikari-cancel-fee', short: '光回線の解約金と無料で解約できる月',
+    title: '光回線の解約金と無料で解約できる月：ドコモ光・auひかり・NURO 光',
+    description: 'ドコモ光・auひかり・NURO 光の契約解除料、契約期間、無料で解約できる更新月を公式の数字で一覧に。NURO 光を途中で解約したときの工事費の残りも計算しました。',
+    eyebrow: 'SWITCHING COST', section: 'life', icon: 'layout-grid', concierge: 'life',
+    lead: '光回線の乗り換えで一番かかりやすいのは、契約解除料と工事費の残りです。3回線の金額と、解約金がかからない月を並べました。',
+    checked: `金額は${d.checkedAt}に各社の公式サイトで確認しました。最終条件は公式サイトで確認してください。`,
+    body,
+    sources: [['ドコモ光 料金プラン（NTTドコモ）', d.sourceUrl], ['auひかり ずっとギガ得プラン 料金（KDDI）', a.sourceUrl], ['NURO 光 無料解約期間を知りたい（ソニーネットワークコミュニケーションズ）', n.sourceUrl], ['NURO 光 工事費の割引があるか知りたい', n.constructionUrl]],
+    aside: HIKARI_ASIDE,
+  });
+}
+
+export const FEE_AMOUNTS = [30000, 50000, 100000, 200000, 300000, 500000, 600000, 1000000, 1500000, 2000000, 3000000, 5000000];
+export const FEE_SCENARIOS = [
+  ['10万円の売買を1日に5回', 100000, 5],
+  ['20万円の売買を1日に3回', 200000, 3],
+  ['30万円の売買を1日に1回', 300000, 1],
+  ['100万円の売買を1日に1回', 1000000, 1],
+];
+
+export function stockFeePage() {
+  const d = FACTS.dmm; const m = FACTS.matsui;
+  const rows = FEE_AMOUNTS.map(v => [yen(v), yen(dmmFee(v)), yen(matsuiFee(v))]);
+  const scen = FEE_SCENARIOS.map(([label, each, times]) => {
+    const dm = dmmFee(each) * times; const ma = matsuiFee(each * times);
+    return [label, yen(dm), yen(ma), dm === ma ? '同じ' : `${dm < ma ? 'DMM 株' : '松井証券'}が${yen(Math.abs(dm - ma))}少ない`];
+  });
+  const body = `<h2>先に結論：1日の売買が合計50万円までなら松井証券は0円、それを超えるとDMM 株が少なくなりやすい</h2>
+<p>DMM 株は1回の売買ごと、松井証券は1日の売買代金の合計で手数料が決まります。1日の合計が50万円以下なら松井証券は0円です。1回の売買が50万円を超えるとDMM 株のほうが少なくなります。どちらもNISA口座の売買手数料は0円です。</p>
+<div class="endcta"><h3>公式サイトで最新の手数料を確認</h3><p>手数料は変わることがあります。口座を開く前に公式で確認してください。</p>${cta('dmm-kabu', 'DMM 株の公式サイト', { section: 'securities', placement: 'guide-fee-calc-top' })} ${cta('matsui', '松井証券の公式サイト', { section: 'securities', placement: 'guide-fee-calc-top' })}</div>
+<h2>1回の売買金額ごとの手数料（日本株・現物・税込）</h2>
+<p>1日に1回だけ売買した場合の手数料です。</p>
+${table('売買金額ごとの手数料', ['売買金額', 'DMM 株（1約定ごと）', '松井証券（1日の合計）'], rows)}
+<h2>1日に何回か売買した場合</h2>
+${table('売買の回数別の手数料', ['1日の売買', 'DMM 株', '松井証券', '差'], scen)}
+<p>DMM 株は回数を重ねるほど手数料が増え、松井証券は合計が50万円以下なら何回でも0円です。合計が50万円を超えると100万円ごとに1,100円になるため、1回あたりの金額が大きい人はDMM 株のほうが少なくなります。</p>
+<h2>そのほかの違い</h2>
+${table('そのほかの手数料', ['項目', 'DMM 株', '松井証券'], [
+  ['信用取引', '金額にかかわらず0円', '現物と同じボックスレート（1日の合計）。一日信用はネットの日計りで0円'],
+  ['25歳以下', '同じ料金表', '金額にかかわらず無料（26歳になる月の最終営業日まで）'],
+  ['NISA', '日本株・米国株の売買手数料0円', '売買手数料0円'],
+  ['米国株', '約定代金の0.495%、上限22米ドル。為替は1ドルあたり25銭（片道）', '約定代金の0.495%、上限22米ドル。為替の手数料は公式で確認'],
+])}
+<p class="note">株式は価格の変動により投資元本を割り込む（元本割れ）可能性があります。元本や収益が保証された商品ではありません。このページは手数料の計算で、特定の銘柄や売買を勧めるものではありません。</p>
+<div class="endcta"><h3>口座を開く前に公式で確認</h3><p>手数料のほか、取扱商品とリスクの説明を公式サイトで確認してください。</p>${cta('dmm-kabu', 'DMM 株の公式サイト', { section: 'securities', placement: 'guide-fee-calc-end' })} ${cta('matsui', '松井証券の公式サイト', { section: 'securities', placement: 'guide-fee-calc-end' })}</div>`;
+  return page({
+    slug: 'stock-fee-calculator', short: 'DMM 株と松井証券の手数料を金額別に計算',
+    title: 'DMM 株と松井証券の手数料を金額別に計算：1日の売買回数で変わる',
+    description: 'DMM 株（1約定ごと）と松井証券（1日の合計）の日本株の手数料を、売買金額と1日の回数ごとに公式の料金表から計算。信用取引、25歳以下、NISA、米国株の違いも一覧に。',
+    eyebrow: 'FEE CALCULATION', section: 'securities', icon: 'chart-bar', concierge: 'securities',
+    lead: '証券口座の手数料は、計算の単位が「1回ごと」か「1日の合計」かで順番が入れ替わります。DMM 株と松井証券の公式の料金表から、金額と回数ごとに計算しました。',
+    checked: `手数料は${d.checkedAt}に各社の公式サイトで確認しました。最終条件は公式サイトで確認してください。`,
+    body,
+    sources: [['DMM 株 手数料（DMM.com証券）', d.sourceUrl], ['松井証券 手数料', m.sourceUrl]],
+    aside: [
+      ['/securities/', '証券口座・FX口座比較', '株式・NISA口座とFX・CFDを分けて条件を比較。', '証券口座・FX口座を比べる'],
+      ['/guides/securities-fees/', '証券口座の手数料と取扱商品の比べ方', '手数料体系と取扱商品の確認ポイント。', '比べ方のガイドへ'],
+      ['/guides/nisa-guide/', '新NISAの証券口座の選び方', '関連ガイドで観点を整理しています。', '新NISAの証券口座の選び方へ'],
+      ['/guides/', '選び方ガイド一覧', 'テーマ別にガイドをまとめています。', '選び方ガイド一覧へ'],
+    ],
+  });
+}
+
+export const PAGES = {
+  'hikari-3year-cost': hikariThreeYearPage,
+  'au-hikari-price-2027': auPriceRevisionPage,
+  'hikari-cancel-fee': hikariCancelFeePage,
+  'stock-fee-calculator': stockFeePage,
+};
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  for (const [slug, render] of Object.entries(PAGES)) {
+    const out = join(ROOT, 'guides', slug, 'index.html');
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, render());
+    console.log('wrote', out);
+  }
+}
