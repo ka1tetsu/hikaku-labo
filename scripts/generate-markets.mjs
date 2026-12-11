@@ -123,7 +123,7 @@ ${issues}
 <p>株式・NISA・FXの制度や手数料の読み方は、証券口座の比較ページにカテゴリ別にまとめています。</p>
 <ul><li><a href="/securities/">証券口座・FX口座の比較とガイド一覧</a></li><li><a href="/guides/nisa-guide/">新NISAの証券口座の選び方</a></li><li><a href="/guides/stock-guide/">株式口座の選び方</a></li><li><a href="/guides/fx-guide/">FX口座の選び方</a></li></ul>
 <h2>企業データで確かめる</h2>
-<p>記事に出てくる会社は、<a href="/database">企業データベース</a>で開示書類や落札の履歴を確認できます。無料で使える範囲は<a href="/guides/database-free/">企業データを無料で調べる方法</a>にまとめています。</p>
+<p>記事に出てくる会社は、<a href="/database">企業データベース</a>で開示書類や落札の履歴を確認できます。無料で使える範囲は<a href="/guides/database-free/">企業データを無料で調べる方法</a>にまとめています。株主の動きを開示書類で追うときは、<a href="/guides/large-holding/">大量保有報告書の読み方</a>を先に読むと迷いません。</p>
 <h2>編集の方針</h2>
 <ul><li>数字は公開データから集計したものだけを載せ、出典・基準日・集計方法を記事に書きます。</li>
 <li>個別銘柄の売買の推奨や、株価の予想はしません。</li>

@@ -42,6 +42,7 @@ export const PAGE_IDS = Object.freeze({
   '/guides/hikari-switch/': 'guide-hikari-switch',
   '/guides/sim-switch/': 'guide-sim-switch',
   '/guides/database-free/': 'guide-database-free',
+  '/guides/large-holding/': 'guide-large-holding',
   '/guides/shinkansen-reservation/': 'guide-shinkansen-reservation',
   '/guides/fx-tax/': 'guide-fx-tax',
   '/guides/nisa-growth/': 'guide-nisa-growth',

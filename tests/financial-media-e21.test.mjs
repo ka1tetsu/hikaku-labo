@@ -139,7 +139,7 @@ test('guides index and existing securities guides cross-link the new guides', ()
   for (const slug of Object.keys(GUIDES)) {
     assert.ok(index.includes(`href="/guides/${slug}/"`), 'index -> ' + slug);
   }
-  assert.ok(index.includes('29本'), 'guide count updated');
+  assert.match(index, /\d+本の一覧/, 'guide count stated (equality with the directory count is in guides-index.test.mjs)');
   const cross = {
     'fx-guide': ['fx-beginner', 'fx-spread', 'fx-tax', 'cfd-guide'],
     'nisa-guide': ['nisa-growth', 'nisa-howto', 'securities-fees'],
