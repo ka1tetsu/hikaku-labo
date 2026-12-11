@@ -101,3 +101,13 @@ test('companies page: every company and award comes from the data, no advice, no
   const article = structuredData(html).find(d => d['@type'] === 'Article');
   assert.ok(article && html.includes(`<h1>${article.headline}</h1>`));
 });
+
+test('markets pages point to the API, and say only what the API offers', () => {
+  for (const file of ['markets/index.html', 'markets/kankoju/companies/index.html', ...EDITIONS.map(e => `markets/kankoju/${e}/index.html`)]) {
+    const html = content(file);
+    assert.ok(html.includes('href="/docs/api"') && html.includes('href="/pricing"'), file);
+    assert.ok(html.includes('月3,000リクエストまで無料'), file);
+  }
+  assert.ok(JSON.parse(content('integration/vividatabase.json')).pages.includes('/docs/api'));
+  assert.ok(JSON.parse(content('integration/vividatabase.json')).pages.includes('/pricing'));
+});
