@@ -9,7 +9,9 @@ export const ANALYTICS_SECTIONS = Object.freeze(['products', 'tools', 'travel', 
 export const SECURITIES_MERCHANTS = Object.freeze(SECURITIES_SERVICES.map(service => service.id));
 export const TRAVEL_MERCHANTS = Object.freeze(['yahoo-travel', 'rakuten-travel', 'trip-com', 'skyscanner', 'expedia', 'booking', 'google-flights', 'google-maps', ...TRAVEL_PROVIDERS.map(p => p.id)].filter((id, i, all) => all.indexOf(id) === i));
 export const STORE_MERCHANTS = Object.freeze(['rakuten', 'amazon', 'yahoo-shopping', 'au-pay', 'qoo10', 'yodobashi', 'biccamera', 'apple', 'iherb', 'mercari', 'rakuma', 'paypay-fleamarket', 'edion', 'joshin', 'nojima', 'sofmap', 'kojima', 'tsukumo', 'google']);
-export const ANALYTICS_MERCHANTS = Object.freeze([...STORE_MERCHANTS, 'studio', 'wix', 'base', 'shopify', 'xserver-wp', 'kinsta', ...TRAVEL_MERCHANTS, ...SERVICE_IDS, ...SECURITIES_MERCHANTS]);
+// Approved campaign programs linked only from guides, not listed in the comparison catalog.
+export const LIFE_CAMPAIGN_MERCHANTS = Object.freeze(['flets-hikari']);
+export const ANALYTICS_MERCHANTS = Object.freeze([...STORE_MERCHANTS, ...LIFE_CAMPAIGN_MERCHANTS, 'studio', 'wix', 'base', 'shopify', 'xserver-wp', 'kinsta', ...TRAVEL_MERCHANTS, ...SERVICE_IDS, ...SECURITIES_MERCHANTS]);
 
 export function validOutboundEvent(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return false;
@@ -19,7 +21,7 @@ export function validOutboundEvent(body) {
   if (!/^[a-z0-9_-]{1,36}$/.test(body.placement || '')) return false;
   if (body.section === 'travel' && !TRAVEL_MERCHANTS.includes(body.merchant)) return false;
   if (body.section === 'products' && !STORE_MERCHANTS.includes(body.merchant)) return false;
-  if (body.section === 'life' && !SERVICE_IDS.includes(body.merchant)) return false;
+  if (body.section === 'life' && !SERVICE_IDS.includes(body.merchant) && !LIFE_CAMPAIGN_MERCHANTS.includes(body.merchant)) return false;
   if (body.section === 'tools' && !['studio', 'wix', 'base', 'shopify', 'xserver-wp', 'kinsta'].includes(body.merchant)) return false;
   if (body.section === 'securities' && !SECURITIES_MERCHANTS.includes(body.merchant)) return false;
   if (body.page !== undefined && !validPageId(body.page)) return false;
@@ -58,6 +60,7 @@ export const PAGE_IDS = Object.freeze({
   '/guides/au-hikari-price-2027/': 'guide-au-hikari-price-2027',
   '/guides/hikari-cancel-fee/': 'guide-hikari-cancel-fee',
   '/guides/stock-fee-calculator/': 'guide-stock-fee-calculator',
+  '/guides/flets-hikari-cashback/': 'guide-flets-hikari-cashback',
   '/markets/': 'markets',
   '/markets/kankoju/companies/': 'markets-kankoju-companies',
   '/en/': 'en', '/en/systeme-io-vs-thinkific/': 'en-systeme-io-vs-thinkific',
