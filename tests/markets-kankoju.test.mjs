@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { pageId, validViewEvent } from '../src/shared/outboundSchema.js';
-import { yen } from '../scripts/generate-markets.mjs';
+import { yen, shortName } from '../scripts/generate-markets.mjs';
 
 const content = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const structuredData = html => [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map(([, json]) => JSON.parse(json));
@@ -71,4 +71,33 @@ test('yen formatting', () => {
   assert.equal(yen(282000000), '2億8,200万円');
   assert.equal(yen(7948773), '795万円');
   assert.equal(yen(100000000), '1億円');
+  assert.equal(yen(114291000000), '1,142億9,100万円');
+  assert.equal(yen(47000 * 1e8), '4兆7,000億円');
+});
+
+test('companies page: built, in the sitemap, measured and linked from the hub and issues', () => {
+  const path = '/markets/kankoju/companies/';
+  assert.ok(content('vite.config.js').includes("'markets-kankoju-companies': fileURLToPath(new URL('./markets/kankoju/companies/index.html'"));
+  assert.ok(content('public/sitemap.xml').includes(`<loc>https://vivlica.com${path}</loc>`));
+  const html = content('markets/kankoju/companies/index.html');
+  assert.ok(html.includes(`rel="canonical" href="https://vivlica.com${path}"`));
+  assert.equal(pageId(path), 'markets-kankoju-companies');
+  assert.equal(validViewEvent({ event: 'view', page: pageId(path) }), true);
+  assert.ok(hub.includes(`href="${path}"`));
+  for (const e of EDITIONS) assert.ok(content(`markets/kankoju/${e}/index.html`).includes(`href="${path}"`), e);
+});
+
+test('companies page: every company and award comes from the data, no advice, no affiliate links', () => {
+  const html = content('markets/kankoju/companies/index.html');
+  const { companies } = JSON.parse(content('data/markets/kankoju/companies.json'));
+  assert.equal([...html.matchAll(/<h3 id="c-/g)].length, companies.length);
+  for (const c of companies) {
+    assert.ok(html.includes(`<h3 id="c-${c.code}">${shortName(c.name)}（${c.code}）</h3>`), c.code);
+    for (const a of c.awards) assert.ok(html.includes(`<td>${yen(a.amount)}</td>`), `${c.code} ${a.id}`);
+  }
+  assert.doesNotMatch(html.replace(/<[^>]+>/g, ''), /買い時|おすすめ銘柄|上がる|注目銘柄|狙い目|必ず/);
+  assert.doesNotMatch(html, /a8\.net|px\.a8/);
+  assert.ok(html.includes('href="/signals"'));
+  const article = structuredData(html).find(d => d['@type'] === 'Article');
+  assert.ok(article && html.includes(`<h1>${article.headline}</h1>`));
 });

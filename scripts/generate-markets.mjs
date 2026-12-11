@@ -16,15 +16,19 @@ const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').
 
 export function yen(amount) {
   const man = Math.round(amount / 10_000);
+  if (man >= 100_000_000) {
+    const cho = Math.floor(man / 100_000_000), oku = Math.round((man % 100_000_000) / 10_000);
+    return oku ? `${cho}兆${oku.toLocaleString('ja-JP')}億円` : `${cho}兆円`;
+  }
   if (man >= 10_000) {
     const oku = Math.floor(man / 10_000), rest = man % 10_000;
-    return rest ? `${oku}億${rest.toLocaleString('ja-JP')}万円` : `${oku}億円`;
+    return rest ? `${oku.toLocaleString('ja-JP')}億${rest.toLocaleString('ja-JP')}万円` : `${oku.toLocaleString('ja-JP')}億円`;
   }
   return man > 0 ? `${man.toLocaleString('ja-JP')}万円` : `${Math.round(amount).toLocaleString('ja-JP')}円`;
 }
 export const jpDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${y}年${m}月${d}日`; };
 const mdDate = iso => { const [, m, d] = iso.split('-').map(Number); return `${m}月${d}日`; };
-const shortName = name => name.replace(/株式会社|\s|　/g, '');
+export const shortName = name => name.replace(/株式会社|\s|　/g, '');
 const KIND = { surge: '急増', new: '新規' };
 
 function head({ title, description, path, updated, breadcrumb }) {
@@ -87,6 +91,7 @@ function issuePage(ed, teaser, updated) {
 <h2>金額の大きい落札（上位10件）</h2>
 <div class="table-scroll" role="region" aria-label="金額の大きい落札の表" tabindex="0"><table><thead><tr><th>落札日</th><th>会社</th><th>件名</th><th>落札額</th></tr></thead><tbody>${awardRows}</tbody></table></div>
 ${notes ? `<h2>この号で目立った点</h2>\n${notes}` : ''}
+<p>過去の号に載った会社と案件は<a href="/markets/kankoju/companies/">掲載企業一覧</a>で会社ごとに見られます。</p>
 <h2>判定のしかた</h2>
 <ul><li><strong>急増：</strong>直近90日の落札額が基準の3倍以上で、5,000万円以上。基準が1,000万円未満の会社は1,000万円として比べます。</li>
 <li><strong>新規：</strong>過去2年に落札が1件もなく、直近90日で3,000万円以上を落札。</li>
@@ -113,7 +118,7 @@ function hubPage(editions, teaser, updated) {
 <ul>
 ${issues}
 </ul>
-<p>${jpDate(teaser.edition)}号（${teaser.signalCount}社）は<a href="/signals">官公需シグナル</a>の有料版で先に公開しています。</p>
+<p>これまでに載った会社と落札案件は<a href="/markets/kankoju/companies/">掲載企業一覧</a>にまとめています。${jpDate(teaser.edition)}号（${teaser.signalCount}社）は<a href="/signals">官公需シグナル</a>の有料版で先に公開しています。</p>
 <h2>制度と口座のガイド</h2>
 <p>株式・NISA・FXの制度や手数料の読み方は、証券口座の比較ページにカテゴリ別にまとめています。</p>
 <ul><li><a href="/securities/">証券口座・FX口座の比較とガイド一覧</a></li><li><a href="/guides/nisa-guide/">新NISAの証券口座の選び方</a></li><li><a href="/guides/stock-guide/">株式口座の選び方</a></li><li><a href="/guides/fx-guide/">FX口座の選び方</a></li></ul>
@@ -123,6 +128,40 @@ ${issues}
 <ul><li>数字は公開データから集計したものだけを載せ、出典・基準日・集計方法を記事に書きます。</li>
 <li>個別銘柄の売買の推奨や、株価の予想はしません。</li>
 <li>証券口座の比較ページには広告リンクがあります。記事の内容や並び順に広告報酬は使いません。</li></ul></article></main>${aside(teaser)}</div>
+${FOOT}`;
+}
+
+function companiesPage(set, teaser, updated) {
+  const path = '/markets/kankoju/companies/';
+  const list = [...set.companies].map(c => ({ ...c, total: c.awards.reduce((n, a) => n + a.amount, 0) }))
+    .sort((a, b) => b.editions.length - a.editions.length || b.total - a.total);
+  const first = set.editions[0], last = set.editions[set.editions.length - 1];
+  const title = `官公需ウォッチ 掲載企業一覧：国の落札が増えた上場企業${list.length}社と落札案件`;
+  const description = `官公需ウォッチ（${jpDate(first)}〜${jpDate(last)}号）に載った上場企業${list.length}社について、どの号に載ったかと、その号に含まれた国の落札案件（件名・落札日・落札額）を会社ごとにまとめました。出典は調達ポータルの落札実績オープンデータです。`;
+  const toc = list.map(c => `<li><a href="#c-${esc(c.code)}">${esc(shortName(c.name))}（${esc(c.code)}）</a></li>`).join('');
+  const sections = list.map(c => {
+    const kinds = [...new Set(c.editions.map(e => KIND[e.kind]))];
+    const eds = kinds.length === 1
+      ? `${c.editions.map(e => mdDate(e.edition)).join('・')}号、判定はすべて${kinds[0]}`
+      : c.editions.map(e => `${mdDate(e.edition)}号は${KIND[e.kind]}`).join('、');
+    const rows = c.awards.map(a => `<tr><td>${a.date}</td><td>${esc(a.title)}</td><td>${yen(a.amount)}</td></tr>`).join('');
+    const scale = c.salesOkuYen ? `、売上高 約${yen(c.salesOkuYen * 1e8)}` : '';
+    return `<h3 id="c-${esc(c.code)}">${esc(shortName(c.name))}（${esc(c.code)}）</h3>
+<p>${esc(c.industry)}${c.capitalMillionYen ? `、資本金 ${yen(c.capitalMillionYen * 1e6)}` : ''}${scale}。掲載：${c.editions.length}回（${eds}）。下の案件の合計は${yen(c.total)}です。</p>
+<div class="table-scroll" role="region" aria-label="${esc(shortName(c.name))}の落札案件" tabindex="0"><table><thead><tr><th>落札日</th><th>件名</th><th>落札額</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }).join('\n');
+  return `${head({ title, description, path, updated, breadcrumb: [['Vivlica', '/'], ['Vivlica マーケット', '/markets/'], ['官公需ウォッチ 掲載企業一覧', path]] })}
+<header class="hero"><div class="wrap"><div class="eyebrow">官公需ウォッチ</div><h1>${esc(title)}</h1><p class="lead">毎週の官公需ウォッチに載った会社を、会社ごとにまとめ直しました。何度も載る会社は、国からの大きな受注が続いているか、同じ大型案件が90日の集計期間に残っている会社です。</p><p class="meta">Vivlica マーケット / 更新 ${updated} / 対象 ${jpDate(first)}〜${jpDate(last)}号 / 出典：調達ポータル 落札実績オープンデータ（デジタル庁）をもとに、vivldatabaseが法人番号で上場企業に紐づけて集計。国が作成したものではありません。</p></div></header>
+<div class="wrap layout"><main id="article"><article><h2>掲載企業（${list.length}社）</h2>
+<p>並びは掲載回数の多い順、同じ回数なら落札額の合計が大きい順です。</p>
+<ul class="company-toc">${toc}</ul>
+<h2>会社ごとの落札案件</h2>
+${sections}
+<h2>読むときの注意</h2>
+<ul><li>載っているのは、その会社が官公需ウォッチに載った号に含まれた案件だけです。会社の国からの落札をすべて並べたものではありません。</li>
+<li>落札額は契約期間全体の金額のことがあり、1年分の売上になるとは限りません。</li>
+<li>${NOT_ADVICE}</li></ul>
+<div class="endcta"><h3>会社の開示書類もあわせて確認</h3><p>企業データベースで、社名から有価証券報告書などの開示書類と落札の履歴を調べられます。</p><a class="cta" href="/database">企業データベースへ →</a></div></article></main>${aside(teaser)}</div>
 ${FOOT}`;
 }
 
@@ -152,8 +191,10 @@ export function build(updated = new Date().toISOString().slice(0, 10)) {
   const teaser = JSON.parse(read(dir + 'teaser.json'));
   write('markets/index.html', hubPage(editions, teaser, updated));
   for (const ed of editions) write(`markets/kankoju/${ed.edition}/index.html`, issuePage(ed, teaser, ed.vivlicaUpdated || updated));
-  ensureVite([['markets', 'markets/index.html'], ...editions.map(ed => [`markets-kankoju-${ed.edition}`, `markets/kankoju/${ed.edition}/index.html`])]);
-  ensureSitemap(['/markets/', ...editions.map(ed => `/markets/kankoju/${ed.edition}/`)]);
+  const companySet = JSON.parse(read(dir + 'companies.json'));
+  write('markets/kankoju/companies/index.html', companiesPage(companySet, teaser, updated));
+  ensureVite([['markets', 'markets/index.html'], ['markets-kankoju-companies', 'markets/kankoju/companies/index.html'], ...editions.map(ed => [`markets-kankoju-${ed.edition}`, `markets/kankoju/${ed.edition}/index.html`])]);
+  ensureSitemap(['/markets/', '/markets/kankoju/companies/', ...editions.map(ed => `/markets/kankoju/${ed.edition}/`)]);
   return editions.map(ed => ed.edition);
 }
 

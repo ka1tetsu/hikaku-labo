@@ -54,6 +54,7 @@ export const PAGE_IDS = Object.freeze({
   '/guides/dividend-tax/': 'guide-dividend-tax',
   '/guides/securities-campaign/': 'guide-securities-campaign',
   '/markets/': 'markets',
+  '/markets/kankoju/companies/': 'markets-kankoju-companies',
   '/en/': 'en', '/en/systeme-io-vs-thinkific/': 'en-systeme-io-vs-thinkific',
   ...Object.fromEntries(SIM_PAIRS.map(pair => [pair.path, 'sim-vs-' + pair.slug])),
   ...Object.fromEntries(AREA_PAGES.map(page => [page.path, 'hikari-area-' + page.area])),

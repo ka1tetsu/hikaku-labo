@@ -55,6 +55,7 @@ export default defineConfig({
         'guide-securities-campaign': fileURLToPath(new URL('./guides/securities-campaign/index.html', import.meta.url)),
         'markets': fileURLToPath(new URL('./markets/index.html', import.meta.url)),
         'markets-kankoju-2026-11-30': fileURLToPath(new URL('./markets/kankoju/2026-11-30/index.html', import.meta.url)),
+        'markets-kankoju-companies': fileURLToPath(new URL('./markets/kankoju/companies/index.html', import.meta.url)),
       },
     },
   },
