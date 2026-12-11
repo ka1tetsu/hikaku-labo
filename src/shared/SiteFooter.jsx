@@ -6,6 +6,7 @@ export default function SiteFooter() {
     <a href="/editorial-policy/">比較・広告の方針</a>
     <a href="/privacy/">プライバシー</a>
     <a href="/life/#savings">固定費の診断</a>
+    <a href="/markets/">Vivlica マーケット</a>
     <a href="/database">企業データ</a>
     <a href="/guides/database-free/">企業データの無料の調べ方</a>
     <a href="/guides/">選び方ガイド一覧</a>

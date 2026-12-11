@@ -42,6 +42,7 @@ export const PAGE_IDS = Object.freeze({
   '/guides/hikari-switch/': 'guide-hikari-switch',
   '/guides/sim-switch/': 'guide-sim-switch',
   '/guides/database-free/': 'guide-database-free',
+  '/guides/large-holding/': 'guide-large-holding',
   '/guides/shinkansen-reservation/': 'guide-shinkansen-reservation',
   '/guides/fx-tax/': 'guide-fx-tax',
   '/guides/nisa-growth/': 'guide-nisa-growth',
@@ -53,6 +54,8 @@ export const PAGE_IDS = Object.freeze({
   '/guides/nisa-howto/': 'guide-nisa-howto',
   '/guides/dividend-tax/': 'guide-dividend-tax',
   '/guides/securities-campaign/': 'guide-securities-campaign',
+  '/markets/': 'markets',
+  '/markets/kankoju/companies/': 'markets-kankoju-companies',
   '/en/': 'en', '/en/systeme-io-vs-thinkific/': 'en-systeme-io-vs-thinkific',
   ...Object.fromEntries(SIM_PAIRS.map(pair => [pair.path, 'sim-vs-' + pair.slug])),
   ...Object.fromEntries(AREA_PAGES.map(page => [page.path, 'hikari-area-' + page.area])),
@@ -61,14 +64,17 @@ export const PAGE_IDS = Object.freeze({
   ...Object.fromEntries(CARD_DETAIL_PAGES.map(page => [page.path, 'card-service-' + page.id])),
 });
 // Keep historical aggregate IDs readable; new events use registered page IDs.
-const VALID_PAGE_IDS = new Set([...Object.values(PAGE_IDS), 'sim-vs', 'hikari-area']);
+const VALID_PAGE_IDS = new Set([...Object.values(PAGE_IDS), 'sim-vs', 'hikari-area', 'markets-kankoju']);
+// Weekly issues share one page ID so new issues are measured without a schema change.
+const MARKETS_ISSUE = /^\/markets\/kankoju\/\d{4}-\d{2}-\d{2}\/$/;
 export function validViewEvent(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return false;
   return body.event === 'view' && validPageId(body.page) && Object.keys(body).every(key => ['event', 'page'].includes(key));
 }
 
 export function pageId(path) {
-  return Object.hasOwn(PAGE_IDS, path) ? PAGE_IDS[path] : null;
+  if (Object.hasOwn(PAGE_IDS, path)) return PAGE_IDS[path];
+  return MARKETS_ISSUE.test(path) ? 'markets-kankoju' : null;
 }
 export function validPageId(page) {
   return VALID_PAGE_IDS.has(page);
