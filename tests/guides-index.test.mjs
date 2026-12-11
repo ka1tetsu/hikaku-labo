@@ -65,3 +65,8 @@ test('guides index makes no ranking or cheapest claim', () => {
     assert.ok(!html.includes(banned), 'banned wording found: ' + banned);
   }
 });
+
+test('guides index description states the actual number of guides', () => {
+  const count = Number(html.match(/<meta name="description" content="Vivlicaの選び方ガイド(\d+)本の一覧/)?.[1]);
+  assert.equal(count, GUIDE_PATHS.length, 'update the count in guides/index.html when adding a guide');
+});
