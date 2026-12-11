@@ -61,6 +61,102 @@ function ServiceCard({ service, group }) {
   );
 }
 
+
+const MEDIA_CATEGORIES = [
+  {
+    id: 'stocks', title: '株式口座', detail: '口座開設・手数料・税金の基礎',
+    articles: [
+      ['/guides/stock-guide/', '株式口座の選び方', '1約定ごとと1日合計の手数料体系、米国株、単元未満株の見方。'],
+      ['/guides/stock-beginner/', '株式投資の始め方', '口座開設の手順、特定口座と一般口座、NISAとの関係。'],
+      ['/guides/securities-fees/', '証券口座の手数料と取扱商品の比べ方', '為替手数料、信託報酬、取扱商品の確認ポイント。'],
+      ['/guides/dividend-tax/', '配当金の税金と確定申告', '源泉徴収、申告不要制度、配当控除、損益通算の制度。'],
+      ['/guides/securities-campaign/', '証券口座キャンペーンの確認ポイント', '対象・条件・期限・受取方法の読み方。'],
+    ],
+  },
+  {
+    id: 'fx', title: 'FX口座', detail: 'スプレッド・取引単位・税金',
+    articles: [
+      ['/guides/fx-guide/', 'FX口座の選び方', 'スプレッド、最小取引単位、手数料、ロスカットの水準。'],
+      ['/guides/fx-beginner/', 'FXの始め方', '口座開設の手順、必要書類、証拠金の仕組み。'],
+      ['/guides/fx-spread/', 'FXのスプレッドの見方・比べ方', '原則固定の時間帯と、拡大する条件の確認ポイント。'],
+      ['/guides/fx-tax/', 'FXの税金と確定申告', '申告分離課税、損益通算、損失の繰越控除の制度。'],
+    ],
+  },
+  {
+    id: 'cfd', title: 'CFD', detail: '株価指数・商品の差金決済取引',
+    articles: [
+      ['/guides/cfd-guide/', 'CFDとは', '仕組み、FXとの違い、証拠金とレバレッジ上限、リスク。'],
+      ['/guides/fx-tax/', 'FX・CFDの税金と確定申告', 'CFDも同じ区分で損益通算できる制度の整理。'],
+    ],
+  },
+  {
+    id: 'nisa-tax', title: 'NISA・税制', detail: '非課税枠と税金の制度',
+    articles: [
+      ['/guides/nisa-guide/', '新NISAの証券口座の選び方', '手数料無料の範囲、取扱商品、積立額の決め方。'],
+      ['/guides/nisa-growth/', 'NISA成長投資枠とつみたて投資枠の違い', '年間投資枠、対象商品、非課税保有限度額。'],
+      ['/guides/nisa-howto/', 'NISA口座の開設手順と金融機関の選び方', '1人1口座、金融機関の変更手続き。'],
+      ['/guides/dividend-tax/', '配当金の税金と確定申告', '課税方式の選択肢と配当控除。'],
+    ],
+  },
+  {
+    id: 'data', title: 'データで調べる', detail: '企業データ・指標で確認する',
+    articles: [
+      ['/rankings', '企業ランキング', '公開データをもとに、指標の順に企業を並べて確認できます。'],
+      ['/screener', 'スクリーナー', '条件を指定して、公開データから企業を絞り込んで確認できます。'],
+      ['/database', '企業データベース', '上場企業の公開情報を社名から調べられます。'],
+      ['/guides/database-free/', '企業データを無料で調べる', '無料で使える範囲と、調べ方の手順。'],
+    ],
+  },
+];
+
+function OfficialCtaBlock({ placement, heading }) {
+  const services = [...getServices('stocks'), ...getServices('fxcfd')];
+  return (
+    <section className="sc-cta-block sc-wrap" aria-label={heading}>
+      <h2>{heading}</h2>
+      <p>申込前に、各社の公式サイトで最新の手数料・条件とリスク説明を確認してください。株式・投資信託は元本割れの可能性があり、FX・CFDは預けた証拠金を上回る損失が発生する可能性があります。</p>
+      <ul className="sc-cta-list">
+        {services.map(service => (
+          <li key={service.id}>
+            <span>{service.name}（{service.kind}）</span>
+            <OfficialLink service={service} placement={placement} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function MediaCategories() {
+  return (
+    <section className="sc-media sc-wrap" aria-label="金融ガイドのカテゴリ">
+      <div className="sc-section-head">
+        <div>
+          <span className="sc-overline">金融ガイド</span>
+          <h2>制度・手順・条件を、カテゴリ別に読む</h2>
+          <p>口座選びの前に、制度と条件の読み方を整理したガイドです。個別の銘柄や取引の推奨は行わず、中立な事実と確認手順だけを扱います。企業データのページも、公開情報の確認先として案内します。</p>
+        </div>
+      </div>
+      <div className="sc-media-grid">
+        {MEDIA_CATEGORIES.map(category => (
+          <section key={category.id} className="sc-media-category" aria-label={category.title}>
+            <h3>{category.title}</h3>
+            <p className="sc-media-detail">{category.detail}</p>
+            <ul>
+              {category.articles.map(([href, title, description]) => (
+                <li key={href + title}>
+                  <a href={href}>{title}</a>
+                  <span>{description}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function SecuritiesPage() {
   return (
     <div className="sc-page">
@@ -70,9 +166,9 @@ export default function SecuritiesPage() {
         <section className="sc-hero">
           <div className="sc-wrap">
             <p className="sc-pr">PR（広告を含みます）：このページのリンクの一部は広告リンクです。経由して口座開設等が成立した場合、当サイトが報酬を受け取ることがあります。</p>
-            <span className="sc-eyebrow"><span className="sc-dot" /> 証券・FXの比較</span>
-            <h1>手数料と条件で、<br /><em>証券口座・FX口座を選ぶ。</em></h1>
-            <p className="sc-lead">株式・NISA口座と、FX・CFDはリスクの性質が違うため、グループを分けて掲載します。各社の手数料・取扱範囲は公式ページで確認した事実だけを載せ、広告報酬の額で並び順を変えることはしません。</p>
+            <span className="sc-eyebrow"><span className="sc-dot" /> 証券・FXの比較と金融ガイド</span>
+            <h1>手数料と条件で選び、<br /><em>制度と手順をガイドで確認する。</em></h1>
+            <p className="sc-lead">株式・NISA口座と、FX・CFDはリスクの性質が違うため、グループを分けて掲載します。あわせて、NISA・税制・口座開設の手順・手数料の読み方をカテゴリ別のガイドで整理し、企業データで調べる入口も案内します。各社の手数料・取扱範囲は公式ページで確認した事実だけを載せ、広告報酬の額で並び順を変えることはしません。</p>
             <div className="sc-trust"><span>✓ 根拠は公式サイト</span><span>✓ 広告表示を明示</span><span>✓ リスクも併記</span></div>
           </div>
         </section>
@@ -84,11 +180,13 @@ export default function SecuritiesPage() {
             <li>並び順は手数料体系や取扱範囲など、確認できる事実の説明順です。広告報酬額は並び順・評価に使用しません。</li>
             <li>株式・投資信託と、レバレッジ取引であるFX・CFDは、同じランキングに混ぜずグループを分けています。</li>
             <li>投資に「必ず利益が出る」ことはありません。申込前に各社の公式サイトで最新の条件とリスク説明を確認してください。</li>
-            <li>新NISAの口座選びの観点（手数料無料の範囲・取扱商品・積立額）は<a href="/guides/nisa-guide/">新NISAの証券口座の選び方ガイド</a>で手順を整理しています。</li>
-            <li>FX・CFDの口座選びの観点（スプレッドの条件・取引単位・ロスカットの水準）は<a href="/guides/fx-guide/">FX口座の選び方ガイド</a>で手順を整理しています。</li>
-            <li>株式口座選びの観点（手数料体系・米国株・単元未満株）は<a href="/guides/stock-guide/">株式口座の選び方ガイド</a>で手順を整理しています。</li>
+            <li>ガイドは制度・手順・条件の読み方だけを扱い、個別の銘柄や取引の推奨は行いません。</li>
           </ul>
         </section>
+
+        <MediaCategories />
+
+        <OfficialCtaBlock placement="securities-hub-mid" heading="口座の公式条件を確認する" />
 
         {GROUPS.map(group => (
           <section key={group.id} className="sc-group sc-wrap" aria-label={group.title}>
@@ -106,6 +204,8 @@ export default function SecuritiesPage() {
             </div>
           </section>
         ))}
+
+        <OfficialCtaBlock placement="securities-hub-end" heading="申込前に、公式サイトで最終確認する" />
 
         <section className="sc-notes sc-wrap" aria-label="投資に関する注意事項">
           <h2>申込前に確認すること</h2>
