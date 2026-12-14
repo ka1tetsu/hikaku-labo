@@ -47,6 +47,30 @@ export const FACTS = {
   matsui: {
     name: '松井証券', checkedAt: '2026-12-11', sourceUrl: 'https://www.matsui.co.jp/fee/',
   },
+  // 販売代理店 株式会社メディアサービスの「当サイト特典」キャッシュバック（ページ表記【2026年4月1日現在】）。
+  fletsCashback: {
+    seller: '株式会社メディアサービス', checkedAt: '2026-12-11', pageAsOf: '2026年4月1日',
+    eastUrl: 'https://bb-fletsnavi.com/ntteast/campaign/cashback.html',
+    westUrl: 'https://bb-fletsnavi.com/nttwest/campaign/cashback.html',
+    companyUrl: 'https://bb-fletsnavi.com/gaiyou.html',
+    target: '法人、SOHO、個人事業主',
+    tiers: [
+      ['フレッツSOHO＋指定プロバイダ（Yahoo!BB）＋電話エースプラン＋NTTオプション（24時間出張修理オプション）', 79000],
+      ['フレッツSOHO＋指定プロバイダ（Yahoo!BB）＋電話エースプラン', 25000],
+      ['フレッツSOHO＋指定プロバイダ（Yahoo!BB）', 15000],
+    ],
+    useMonths: 24, claimMonth: 12,
+  },
+  // NTT東日本 法人向け フレッツ光 料金（2026年10月時点の表記）。
+  nttEastOffice: {
+    checkedAt: '2026-12-11', sourceUrl: 'https://business.ntt-east.co.jp/service/flets-hikari/charge.html',
+    plans: [
+      ['光ネクスト オフィスタイプ・ファミリー（戸建て）', 9240, 8030],
+      ['光ネクスト オフィスタイプ・マンション プラン2（16契約以上）', 5555, 5445],
+      ['光クロス オフィスタイプ', 9350, 8140],
+    ],
+    contract: 880, constructionWeb: 22000, constructionOther: 23100,
+  },
 };
 
 // ---------- calculations ----------
@@ -86,8 +110,14 @@ export function matsuiFee(dayTotal) {
 // ---------- shell ----------
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// A8 text link (material 001) for the フレッツ光 program of 株式会社メディアサービス,
+// issued 2026-12-11 for the Vivlica site after the partnership was approved.
+export const CAMPAIGN_LINKS = Object.freeze({
+  'flets-hikari': 'https://px.a8.net/svt/ejp?a8mat=4BIO5L+C4ERYY+4BRI+5YJRM',
+});
+
 function cta(id, label, { section, placement }) {
-  const href = PUBLIC_AFFILIATE_LINKS[id];
+  const href = PUBLIC_AFFILIATE_LINKS[id] || CAMPAIGN_LINKS[id];
   if (!href) throw new Error(`No approved affiliate link for ${id}`);
   return `<a class="cta" href="${href}" target="_blank" rel="sponsored noopener" data-track="outbound" data-section="${section}" data-merchant="${id}" data-placement="${placement}" data-sponsored="true">${esc(label)} ↗（PR）</a>`;
 }
@@ -295,11 +325,59 @@ ${table('そのほかの手数料', ['項目', 'DMM 株', '松井証券'], [
   });
 }
 
+
+// 「重要事項同意月を含む12ヵ月後」を、同意月を1か月目として数えた月で示す（例示）。
+export function fletsClaimExample(year, month) {
+  const n = FACTS.fletsCashback.claimMonth - 1;
+  const claim = new Date(Date.UTC(year, month - 1 + n, 1));
+  const paid = new Date(Date.UTC(year, month - 1 + n + 1, 1));
+  const f = d => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月`;
+  return { claim: f(claim), paid: `${f(paid)}末` };
+}
+
+export function fletsCashbackPage() {
+  const c = FACTS.fletsCashback; const o = FACTS.nttEastOffice;
+  const tierRows = c.tiers.map(([cond, amount], i) => [`${'①②③'[i]}`, esc(cond), yen(amount)]);
+  const ex = fletsClaimExample(2026, 12);
+  const body = `<h2>先に結論：最大79,000円は、法人・SOHO・個人事業主向けの申込みで、電話とオプションまで付けた場合の金額</h2>
+<p>79,000円になるのは、フレッツSOHOにYahoo!BB、電話エースプラン、24時間出張修理オプションまで付けた組み合わせだけです。インターネットとプロバイダだけなら15,000円です。受け取りは申込みのおよそ1年後で、${c.useMonths}か月の利用が条件です。</p>
+<p>このキャンペーンはNTTではなく、販売代理店の${esc(c.seller)}が自社サイトからの申込みに付けている特典です。対象として書かれているのは「${esc(c.target)}」で、一般の家庭が対象かどうかは書かれていません。</p>
+<h2>キャッシュバックの金額と組み合わせ</h2>
+${table('キャッシュバックの区分', ['区分', '申し込む組み合わせ（販売店の表記）', 'キャッシュバック'], tierRows)}
+<p>①と③の差は64,000円です。差は、電話エースプランと24時間出張修理オプションを付けるかどうかです。この2つの月額は販売店のページに書かれていないため、申込前に月額を聞き、24か月分の支払いと比べてください。</p>
+<h2>受け取るまでの流れ</h2>
+<ol><li>販売店サイトのキャッシュバック申し込みフォームから新規で申し込む。</li><li>開通し、料金の支払いが確定すると、申請フォームのURLが届く。</li><li>重要事項に同意した月を含めて12か月後の1か月間に、アンケートと振込先を申請する。</li><li>申請した月の翌月末に振り込まれる。</li></ol>
+${table('いつ受け取れるか（計算例）', ['重要事項に同意した月', '申請する月（同意月を1か月目と数えた場合）', '振込'], [['2026年12月', ex.claim, ex.paid]])}
+<p>申請期間を過ぎると対象外です。数え方は販売店の表記「重要事項同意月を含む12ヵ月後」を、同意月を1か月目として当てはめた例です。申込時に販売店で確認してください。</p>
+<h2>対象外になる場合</h2>
+<ul><li>申請後の利用確認の時点で、フレッツ光が開通していない、または解約している。</li><li>同時に申し込んだプロバイダや映像サービスが、つながっていない、または支払いが確定していない。</li><li>申請期間を過ぎた。</li><li>利用開始月を1か月目として${c.useMonths}か月の利用を約束できない。</li></ul>
+<h2>月額の目安：NTT東日本の法人向けフレッツ光</h2>
+<p>NTT東日本の法人向けページに載っている月額です（税込）。販売店の「フレッツSOHO」がどの料金プランにあたるかは書かれていないため、申込前に確認してください。プロバイダ料金は別にかかります。</p>
+${table('NTT東日本 法人向けフレッツ光の月額', ['プラン', 'スタンダード（24時間サポート）', 'ライト（7〜22時サポート）'], o.plans.map(([n, a, b]) => [esc(n), yen(a), yen(b)]))}
+<p>初期費用は契約料${yen(o.contract)}と、標準的な工事で${yen(o.constructionWeb)}（NTT東日本のサイトから申し込んだ場合）または${yen(o.constructionOther)}（それ以外から申し込んだ場合）です。</p>
+<h2>申し込む前に聞いておくこと</h2>
+<ul><li>電話エースプランと24時間出張修理オプションの月額と、外せる時期</li><li>Yahoo!BBの月額</li><li>「フレッツSOHO」がNTTのどの料金プランにあたるか</li><li>個人の家庭でも対象になるか</li></ul>
+<p>個人の家庭で光回線を選ぶ場合は、<a href="/guides/hikari-3year-cost/">ドコモ光とauひかりの3年総額</a>や<a href="/hikari/">光回線の比較</a>で月額とセット割から比べられます。</p>
+<div class="endcta"><h3>条件を販売店のページで確認</h3><p>キャンペーンは予告なく終わったり変わったりすることがあります。申込前に販売店のページで条件を確認してください。</p>${cta('flets-hikari', 'フレッツ光のキャンペーン（販売代理店のページ）', { section: 'life', placement: 'guide-flets-cb-end' })}</div>`;
+  return page({
+    slug: 'flets-hikari-cashback', short: 'フレッツ光のキャッシュバック最大79,000円の条件',
+    title: 'フレッツ光のキャッシュバック最大79,000円の条件：対象・組み合わせ・受け取る時期',
+    description: '販売代理店のフレッツ光キャッシュバック（最大79,000円）の対象、金額ごとの組み合わせ、24か月の利用条件、申請期間と振込時期を、販売店とNTT東日本のページから整理しました。',
+    eyebrow: 'CAMPAIGN TERMS', section: 'life', icon: 'layout-grid', concierge: 'life',
+    lead: '「最大79,000円」の内訳と、受け取るまでの条件を販売店のページから整理しました。法人・SOHO・個人事業主の方が、申込前に確かめる点をまとめています。',
+    checked: `${c.checkedAt}に販売店のページ（【${c.pageAsOf}現在】の表記）とNTT東日本の法人向け料金ページで確認しました。最終条件は申込前に確認してください。`,
+    body,
+    sources: [[`キャッシュバックキャンペーン NTT東日本エリア（${c.seller}）`, c.eastUrl], [`キャッシュバックキャンペーン NTT西日本エリア（${c.seller}）`, c.westUrl], [`運営会社情報（${c.seller}）`, c.companyUrl], ['フレッツ光 料金（NTT東日本 法人のお客さま）', o.sourceUrl]],
+    aside: HIKARI_ASIDE,
+  });
+}
+
 export const PAGES = {
   'hikari-3year-cost': hikariThreeYearPage,
   'au-hikari-price-2027': auPriceRevisionPage,
   'hikari-cancel-fee': hikariCancelFeePage,
   'stock-fee-calculator': stockFeePage,
+  'flets-hikari-cashback': fletsCashbackPage,
 };
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

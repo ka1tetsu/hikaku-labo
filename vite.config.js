@@ -58,6 +58,7 @@ export default defineConfig({
         'guide-au-hikari-price-2027': fileURLToPath(new URL('./guides/au-hikari-price-2027/index.html', import.meta.url)),
         'guide-hikari-cancel-fee': fileURLToPath(new URL('./guides/hikari-cancel-fee/index.html', import.meta.url)),
         'guide-stock-fee-calculator': fileURLToPath(new URL('./guides/stock-fee-calculator/index.html', import.meta.url)),
+        'guide-flets-hikari-cashback': fileURLToPath(new URL('./guides/flets-hikari-cashback/index.html', import.meta.url)),
         'markets': fileURLToPath(new URL('./markets/index.html', import.meta.url)),
         'markets-kankoju-2026-11-30': fileURLToPath(new URL('./markets/kankoju/2026-11-30/index.html', import.meta.url)),
         'markets-kankoju-companies': fileURLToPath(new URL('./markets/kankoju/companies/index.html', import.meta.url)),
