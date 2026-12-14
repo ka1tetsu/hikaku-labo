@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertLabelledAds } from './helpers-sponsored.mjs';
 import { readFileSync } from 'node:fs';
 import { pageId, validViewEvent } from '../src/shared/outboundSchema.js';
 
@@ -23,7 +24,7 @@ for (const { slug, entry, target, others } of GUIDES) {
     assert.ok(html.includes(`href="${target}#selector"`), `${slug} -> ${target}#selector`);
     for (const other of others) assert.ok(html.includes(`href="/guides/${other}/"`), `${slug} -> ${other}`);
     assert.ok(content('src/services/ServicesPage.jsx').includes(`/guides/${slug}/`), `ServicesPage -> ${slug}`);
-    assert.doesNotMatch(html, /a8\.net|a8mat=/);
+    assertLabelledAds(html, slug);
   });
 
   test(`${slug} has its own page ID so views are measured`, () => {
