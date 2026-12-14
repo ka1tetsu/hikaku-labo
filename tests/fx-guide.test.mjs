@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { assertLabelledAds } from './helpers-sponsored.mjs';
 import { readFileSync } from 'node:fs';
 import { pageId, validViewEvent } from '../src/shared/outboundSchema.js';
 import { SERVICES } from '../src/securities/catalog.js';
@@ -16,7 +17,7 @@ test('fx-guide is built, listed in the sitemap and linked both ways with /securi
   assert.match(html, /rel="canonical" href="https:\/\/vivlica\.com\/guides\/fx-guide\/"/);
   assert.ok(html.includes('href="/securities/"'), 'guide -> securities hub');
   assert.ok(content('src/securities/SecuritiesPage.jsx').includes('/guides/fx-guide/'), 'securities page -> guide');
-  assert.doesNotMatch(html, /a8\.net|a8mat=/);
+  assertLabelledAds(html, 'fx-guide');
 });
 
 test('fx-guide has its own page ID so views are measured', () => {
