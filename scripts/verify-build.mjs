@@ -25,7 +25,7 @@ for (const value of urls) {
   if (!ld.length) throw new Error(`Missing structured data in ${value}`);
   for (const [, json] of ld) JSON.parse(json);
   for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"?#]*)[?#]?[^\"]*"/g)) {
-    if (href.startsWith('//') || href.startsWith('/api/')) continue;
+    if (href.startsWith('//') || href.startsWith('/api/') || href.startsWith('/_vercel/')) continue;
     // These links are served by the checked Vercel rewrites, not Vite files.
     if (proxiedPaths.some(path => href === path || href.startsWith(path + '/'))) continue;
     const target = new URL(href.slice(1) + (href.endsWith('/') ? 'index.html' : ''), dist);

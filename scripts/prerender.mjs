@@ -8,6 +8,7 @@ import { adsenseConfig, adsenseHeadSnippet, adsenseAdsTxtLine } from '../src/sha
 
 // SITE_ORIGIN (e.g. https://example.jp) switches canonical / OGP / sitemap URLs to a custom domain.
 const DEFAULT_ORIGIN = SITE_ORIGIN;
+const WEB_ANALYTICS_TAG = '<script defer src="/_vercel/insights/script.js"></script>';
 const SITE = siteOrigin(process.env.SITE_ORIGIN || DEFAULT_ORIGIN);
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 try {
@@ -82,6 +83,9 @@ ${scripts}
     console.log('adsense: head snippet + ads.txt enabled for', adsense.publisherId);
   }
 
+  // Vercel Web Analytics: cookieless page views, served by Vercel once Web Analytics is on.
+  await injectWebAnalytics(new URL('../dist/', import.meta.url));
+
   if (SITE !== DEFAULT_ORIGIN) {
     await rewriteOrigin(new URL('../dist/', import.meta.url));
     console.log('site origin →', SITE);
@@ -99,6 +103,17 @@ async function injectAdsenseHead(dir, snippet) {
       if (!html.includes('pagead2.googlesyndication.com') && html.includes('</head>')) {
         await writeFile(path, html.replace('</head>', snippet + '\n</head>'));
       }
+    }
+  }
+}
+
+async function injectWebAnalytics(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = new URL(entry.name + (entry.isDirectory() ? '/' : ''), dir);
+    if (entry.isDirectory()) await injectWebAnalytics(path);
+    else if (entry.name.endsWith('.html')) {
+      const html = await readFile(path, 'utf8');
+      if (!html.includes('/_vercel/insights/') && html.includes('</head>')) await writeFile(path, html.replace('</head>', WEB_ANALYTICS_TAG + '\n</head>'));
     }
   }
 }
