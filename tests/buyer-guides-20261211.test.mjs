@@ -16,6 +16,8 @@ const MERCHANTS = {
   'hikari-cancel-fee': ['docomo-hikari', 'au-hikari', 'nuro-hikari'],
   'stock-fee-calculator': ['dmm-kabu', 'matsui'],
   'flets-hikari-cashback': ['flets-hikari'],
+  'hikari-moving': ['docomo-hikari', 'au-hikari', 'nuro-hikari'],
+  'kodomo-nisa-2027': ['matsui'],
 };
 
 test('3-year totals match the official prices checked on 2026-12-11', () => {

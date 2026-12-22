@@ -71,6 +71,26 @@ export const FACTS = {
     ],
     contract: 880, constructionWeb: 22000, constructionOther: 23100,
   },
+  // 引っ越し（移転）の手続きページ。2026-12-22 確認。
+  docomoMove: {
+    checkedAt: '2026-12-22', sourceUrl: 'https://www.docomo.ne.jp/internet/hikari/procedure/moving/',
+    fee: 2200, inAreaVisit: 11000, inAreaNoVisit: 3300, crossArea: 22000,
+  },
+  auMove: {
+    checkedAt: '2026-12-22', sourceUrl: 'https://www.au.com/support/service/internet/procedure/contract/move/auhikari/',
+    initialHouse: 48950, initialMansion: 33000, registration: 4950, weekendHouse: 3300,
+  },
+  // 金融庁 NISA特設ウェブサイト「NISAを知る」と松井証券の案内。2026-12-22 確認。
+  kodomoNisa: {
+    checkedAt: '2026-12-22', start: '2027年1月',
+    fsaUrl: 'https://www.fsa.go.jp/policy/nisa2/know/',
+    fsaReformUrl: 'https://www.fsa.go.jp/news/r7/sonota/20251226-2/01.pdf',
+    annual: 600000, lifetime: 6000000, withdrawAge: 12, adultAge: 18,
+    adultTsumitate: 1200000, adultGrowth: 2400000, adultLifetime: 18000000,
+    matsuiNewsUrl: 'https://www.matsui.co.jp/news/2026/detail_0903_02.html',
+    matsuiRuleUrl: 'https://www.matsui.co.jp/nisa/kodomo-nisa/rule/',
+    matsuiReservationFrom: '2026年10月1日',
+  },
 };
 
 // ---------- calculations ----------
@@ -126,14 +146,14 @@ function table(caption, head, rows) {
   return `<div class="table-scroll" role="region" aria-label="${esc(caption)}" tabindex="0"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
-function page({ slug, title, short, description, eyebrow, section, icon, lead, checked, body, sources, aside, concierge }) {
+function page({ slug, title, short, description, eyebrow, section, icon, lead, checked, body, sources, aside, concierge, updated = UPDATED }) {
   const url = `https://vivlica.com/guides/${slug}/`;
   const ld = [
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Vivlica', item: 'https://vivlica.com/' },
       { '@type': 'ListItem', position: 2, name: '選び方ガイド', item: 'https://vivlica.com/guides/' },
       { '@type': 'ListItem', position: 3, name: short, item: url }] },
-    { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, inLanguage: 'ja', dateModified: UPDATED, mainEntityOfPage: url,
+    { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, inLanguage: 'ja', dateModified: updated, mainEntityOfPage: url,
       image: 'https://vivlica.com/og/default.png', author: { '@type': 'Organization', name: 'Vivlica', url: 'https://vivlica.com/' }, publisher: { '@type': 'Organization', name: 'Vivlica', url: 'https://vivlica.com/' } },
   ];
   return `<!doctype html>
@@ -153,7 +173,7 @@ function page({ slug, title, short, description, eyebrow, section, icon, lead, c
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 </head>
 <body data-concierge-section="${concierge}"><a href="#article" class="skip">本文へ移動</a><nav><div class="wrap"><a class="logo" href="/">✳ Vivlica</a><div class="links"><a href="/">商品価格比較</a><a href="/hikari/">光回線比較</a><a href="/securities/">証券・FX比較</a><a href="/guides/">選び方ガイド</a></div></div></nav>
-<header class="hero"><div class="wrap"><div class="eyebrow">${eyebrow}</div><h1>${esc(title)}</h1><p class="note">PR（広告を含みます）：このガイドには広告リンクが含まれ、リンクを経由して申込みや口座開設が成立した場合、当サイトが報酬を受け取ることがあります。計算と掲載の順番に広告報酬は使用していません。</p><p class="lead">${lead}</p><p class="meta">Vivlica編集ガイド / 更新 ${UPDATED} / ${checked}</p></div></header>
+<header class="hero"><div class="wrap"><div class="eyebrow">${eyebrow}</div><h1>${esc(title)}</h1><p class="note">PR（広告を含みます）：このガイドには広告リンクが含まれ、リンクを経由して申込みや口座開設が成立した場合、当サイトが報酬を受け取ることがあります。計算と掲載の順番に広告報酬は使用していません。</p><p class="lead">${lead}</p><p class="meta">Vivlica編集ガイド / 更新 ${updated} / ${checked}</p></div></header>
 <div class="wrap layout"><main id="article"><article>${body}
 <h2>出典</h2><ul>${sources.map(([label, href]) => `<li><a href="${href}" rel="noopener" target="_blank">${esc(label)}</a></li>`).join('')}</ul>
 </article></main><aside aria-label="関連ガイド">${aside.map(([href, h, p, link]) => `<div class="card"><h2>${esc(h)}</h2><p>${esc(p)}</p><a href="${href}">${esc(link)}</a></div>`).join('')}</aside></div>
@@ -165,6 +185,7 @@ const HIKARI_ASIDE = [
   ['/hikari/', '光回線を条件で比べる', '住所の地域、スマホの会社、戸建てかマンションかで候補を絞れます。', '光回線比較へ'],
   ['/guides/hikari-compare/', 'NURO光・auひかり・ドコモ光の比べ方', '月額、提供エリア、セット割の順に整理しています。', '比べ方のガイドへ'],
   ['/guides/hikari-switch/', '光回線の乗り換え手順', '解約と開通の順番、工事日の決め方。', '乗り換えガイドへ'],
+  ['/guides/hikari-moving/', '引っ越しの光回線の費用', 'ドコモ光の移転費用と、auひかりを続ける場合の条件。', '引っ越しのガイドへ'],
   ['/guides/', '選び方ガイド一覧', 'テーマ別にガイドをまとめています。', '選び方ガイド一覧へ'],
 ];
 
@@ -372,12 +393,101 @@ ${table('NTT東日本 法人向けフレッツ光の月額', ['プラン', 'ス�
   });
 }
 
+export const SEASONAL_UPDATED = '2026-12-22';
+
+export function hikariMovingPage() {
+  const m = FACTS.docomoMove; const a = FACTS.auMove; const d = FACTS.docomo; const au = FACTS.au;
+  const docomoRows = [
+    ['同じNTT東日本・西日本のエリア内／工事の人が来る', yen(m.fee), yen(m.inAreaVisit), yen(m.fee + m.inAreaVisit)],
+    ['同じエリア内／工事の人が来ない', yen(m.fee), yen(m.inAreaNoVisit), yen(m.fee + m.inAreaNoVisit)],
+    ['東日本と西日本をまたぐ／工事の人が来る', yen(m.fee), yen(m.crossArea), yen(m.fee + m.crossArea)],
+  ];
+  const body = `<h2>先に結論：ドコモ光は引っ越し先でも続けると${yen(m.fee + m.inAreaNoVisit)}〜${yen(m.fee + m.crossArea)}、解約すると戸建てで${yen(d.cancel.house)}</h2>
+<p>ドコモ光を引っ越し先で続ける「移転」は、事務手数料${yen(m.fee)}と工事料です。工事料は、工事の人が来るかどうかと、NTT東日本・西日本のエリアをまたぐかどうかで変わります。解約して別の回線にする場合は、更新月以外なら契約解除料がかかります。</p>
+<p>auひかりは、引っ越し先でもauひかりを続ければ契約解除料がかかりません。手続きに1か月ほどかかると案内されているため、引っ越し日が決まったら早めに申し込むのが安全です。</p>
+<h2>ドコモ光を続ける場合（移転）</h2>
+${table('ドコモ光の移転にかかる費用（税込・最大額）', ['条件', '移転事務手数料', '工事料', '合計'], docomoRows)}
+<ul><li>工事料は、そのエリアでかかる最大のインターネット工事料です。設備によって安くなる場合があります。</li><li>工事の人が来るかどうかは、契約内容と引っ越し先の設備で決まります。</li><li>ひかり電話やテレビのオプションを引っ越し先でも使う場合は、別に工事料がかかります。</li><li>工事日は申込みから最短でおおむね2週間〜1か月です。工事のキャンセルや日の変更は、工事の7日前の午後8時までに連絡します。</li></ul>
+<h2>auひかりを続ける場合</h2>
+<p>auひかりの引っ越し手続きのページには、初期費用（工事費を含む）と登録料が載っています。</p>
+${table('auひかりの引っ越し手続きページに載っている費用（税込）', ['項目', 'ホーム（戸建て）', 'マンション'], [
+  ['初期費用（工事費を含む）', yen(a.initialHouse), yen(a.initialMansion)],
+  ['サービス登録料', yen(a.registration), yen(a.registration)],
+  ['土日祝日の工事の割増', yen(a.weekendHouse), '―'],
+])}
+<ul><li>引っ越し先でも対象のプラン（ずっとギガ得プランなど）を続ければ、契約解除料はかかりません。</li><li>同じプロバイダでホームまたはマンションを続ける場合は、今の住所の初期費用の残りが割引されます（一括型は除く）。条件は「お引っ越しサポート特典」の案内で確認してください。</li><li>手続きには1か月ほどかかり、その間はつながらない期間が出ることがあります。</li></ul>
+<h2>続けるか、乗り換えるか</h2>
+<p>引っ越しは回線を選び直すきっかけになります。比べるときは次の順番で見ます。</p>
+<ol><li><strong>引っ越し先で申し込める回線を確かめる。</strong>マンションは建物の設備で使える回線が決まります。</li><li><strong>続けた場合の費用を出す。</strong>ドコモ光は上の表の合計、auひかりは初期費用と登録料です。</li><li><strong>乗り換えた場合の費用を出す。</strong>今の回線の契約解除料（ドコモ光の戸建て${yen(d.cancel.house)}、マンション${yen(d.cancel.mansion)}、auひかり ずっとギガ得プラン${yen(au.cancel)}）と、新しい回線の工事費・手数料を足します。</li><li><strong>月額とスマホのセット割を3年分で比べる。</strong>初期費用の差は、月額の差が数か月分あれば埋まることがあります。</li></ol>
+<p>月額と工事費を3年分で並べた計算は<a href="/guides/hikari-3year-cost/">ドコモ光とauひかりの3年総額</a>、解約金と無料で解約できる月は<a href="/guides/hikari-cancel-fee/">光回線の解約金</a>にまとめています。</p>
+<h2>引っ越しの何日前に何をするか</h2>
+<ol><li>引っ越し日と新しい住所が決まったら、すぐに今の回線の会員ページか窓口で移転を申し込む（または新しい回線に申し込む）。</li><li>工事日を、引っ越し日以降で決める。立ち会いが必要な場合は日程を空けておく。</li><li>今の住所で使っていた機器は、案内に従って返す。返さないと機器代がかかる場合があります。</li></ol>
+<div class="endcta"><h3>引っ越し先で申し込める回線を公式で確認</h3><p>提供エリアと最終条件は、各社の公式サイトで確認してください。</p>${cta('docomo-hikari', 'ドコモ光の公式サイト', { section: 'life', placement: 'guide-moving-end' })} ${cta('au-hikari', 'auひかりの公式サイト', { section: 'life', placement: 'guide-moving-end' })} ${cta('nuro-hikari', 'NURO 光の公式サイト', { section: 'life', placement: 'guide-moving-end' })}</div>`;
+  return page({
+    slug: 'hikari-moving', short: '引っ越しの光回線の費用',
+    title: '引っ越しの光回線はいくらかかる？ドコモ光・auひかりの移転費用と乗り換えの判断',
+    description: 'ドコモ光の移転事務手数料と工事料、auひかりの引っ越し手続きの費用と契約解除料がかからない条件を、各社の公式ページの数字で整理しました。続けるか乗り換えるかを決める順番も。',
+    eyebrow: 'MOVING', section: 'life', icon: 'layout-grid', concierge: 'life', updated: SEASONAL_UPDATED,
+    lead: '引っ越しで光回線にかかるのは、移転の手数料と工事料、または解約金と新しい回線の工事費です。ドコモ光とauひかりの金額を、公式の引っ越し手続きページから並べました。',
+    checked: `金額は${m.checkedAt}に各社の引っ越し手続きのページで確認しました。最終条件は公式サイトで確認してください。`,
+    body,
+    sources: [['お引越し（移転）のお手続き（NTTドコモ）', m.sourceUrl], ['auひかり 引っ越しの手続き（KDDI）', a.sourceUrl], ['ドコモ光 料金プラン（NTTドコモ）', d.sourceUrl], ['auひかり ずっとギガ得プラン 料金（KDDI）', au.sourceUrl]],
+    aside: HIKARI_ASIDE,
+  });
+}
+
+const SECURITIES_ASIDE = [
+  ['/securities/', '証券口座を比べる', '手数料、NISAの取扱い、取扱商品を出典つきで並べています。', '証券口座の比較へ'],
+  ['/guides/nisa-growth/', '成長投資枠とつみたて投資枠の違い', '年間投資枠、対象商品、非課税保有限度額。', '枠の違いのガイドへ'],
+  ['/guides/nisa-howto/', 'NISA口座の開設手順', '1人1口座の決まりと、金融機関の変更。', '開設手順のガイドへ'],
+  ['/guides/', '選び方ガイド一覧', 'テーマ別にガイドをまとめています。', '選び方ガイド一覧へ'],
+];
+
+export function kodomoNisaPage() {
+  const k = FACTS.kodomoNisa;
+  const years = k.lifetime / k.annual;
+  const body = `<h2>先に結論：${k.start}から0〜17歳もNISA口座を作れる。使えるのはつみたて投資枠だけで、年${yen(k.annual)}まで</h2>
+<p>金融庁によると、${k.start}からNISAの「つみたて投資枠」の年齢要件がなくなり、0歳から17歳までの未成年者もNISA口座を開設できるようになります。「こどもNISA」と呼ばれることがありますが、金融庁の特設サイトではこの名前は使っていません。</p>
+<p>大人のNISAとの違いは、金額の上限と、お金を引き出せる時期です。12歳になるまでは、災害などのやむを得ない場合を除いて引き出せません。</p>
+<h2>大人のNISAとの違い</h2>
+${table('未成年者と18歳以上のNISA（金融庁の案内）', ['項目', '0〜17歳', '18歳以上'], [
+  ['使える枠', 'つみたて投資枠だけ', 'つみたて投資枠と成長投資枠'],
+  ['年間投資枠', yen(k.annual), `つみたて${yen(k.adultTsumitate)}＋成長${yen(k.adultGrowth)}`],
+  ['非課税保有限度額', yen(k.lifetime), yen(k.adultLifetime)],
+  ['引き出し', `${k.withdrawAge}歳になるまでは原則できない`, 'いつでもできる'],
+])}
+<p>年${yen(k.annual)}を毎年上限まで使うと、${years}年で非課税保有限度額の${yen(k.lifetime)}に届きます。0歳の年に始めた場合、9歳の年に上限に届く計算です。</p>
+<h2>引き出せる時期と条件</h2>
+<ul><li><strong>12歳になるまで：</strong>災害などのやむを得ない場合を除き、引き出せません。</li><li><strong>12歳から17歳まで：</strong>一定の要件のもとで引き出せます。税制改正大綱では、子どものために使うこと、子ども本人の書面での同意、親権者などが金融機関に申出書を出すことが要件として書かれています。</li><li><strong>18歳から：</strong>大人のNISAと同じ扱いになります。</li></ul>
+<p>口座を管理するのは親権者などです。子どもの名前の口座でも、運用の判断と手続きは親権者などが行います。</p>
+<h2>証券会社での受付の例：松井証券</h2>
+<p>松井証券は${k.matsuiReservationFrom}から口座開設の予約受付をしています。税務署の審査など手続きの一部は${k.start}からです。親権者が松井証券に総合口座を持っていない場合は、先に親権者の口座を作る必要があります。</p>
+<ul><li>買えるのは、つみたて投資枠の対象の投資信託だけで、積立で買います。ETFとREITは対象外です。</li><li>購入時の手数料は無料です。持っている間は信託報酬などがかかります。</li><li>口座は1人1口座で、別の金融機関に移すことはできません。</li></ul>
+<p>ほかの証券会社の受付状況や対象の投資信託は、各社の案内で確認してください。投資信託は元本が保証されず、値下がりすることがあります。</p>
+<h2>始める前に決めておくこと</h2>
+<ol><li><strong>どの金融機関で作るか。</strong>あとから変更できないため、取扱う投資信託の数と積立の最低額を先に確かめます。</li><li><strong>毎月いくら積み立てるか。</strong>年${yen(k.annual)}を12か月で割ると月${yen(k.annual / 12)}です。上限まで使う必要はありません。</li><li><strong>いつ使うお金か。</strong>12歳までは引き出せないため、それより前に使う予定のお金は預金などに分けておきます。</li></ol>
+<div class="endcta"><h3>受付状況と対象の投資信託を公式で確認</h3><p>口座開設の条件と取扱商品は、申込前に公式で確認してください。</p>${cta('matsui', '松井証券の公式サイト', { section: 'securities', placement: 'guide-kodomo-nisa-end' })}</div>`;
+  return page({
+    slug: 'kodomo-nisa-2027', short: '未成年のNISA（2027年1月から）',
+    title: '2027年1月から0歳でもNISA：年60万円・12歳まで引き出せない・始め方',
+    description: '2027年1月から0〜17歳もNISAのつみたて投資枠を使えます。年間投資枠60万円、非課税保有限度額600万円、12歳からの引き出しの条件を、金融庁と松井証券の案内で整理しました。',
+    eyebrow: 'NISA 2027', section: 'securities', icon: 'chart-bar', concierge: 'securities', updated: SEASONAL_UPDATED,
+    lead: '2027年1月から、未成年者もNISA口座を開設できるようになります。大人のNISAとの違い、引き出せる時期、始める前に決めておくことを、金融庁の案内を出典にまとめました。',
+    checked: `${k.checkedAt}に金融庁のNISA特設ウェブサイトと松井証券の案内で確認しました。投資の勧誘を目的としたものではありません。`,
+    body,
+    sources: [['NISAを知る（金融庁 NISA特設ウェブサイト）', k.fsaUrl], ['令和8（2026）年度税制改正について（金融庁）', k.fsaReformUrl], ['「こどもNISA」のお申込みを受け付けます（松井証券）', k.matsuiNewsUrl], ['こどもNISA 取引ルール（松井証券）', k.matsuiRuleUrl]],
+    aside: SECURITIES_ASIDE,
+  });
+}
+
 export const PAGES = {
   'hikari-3year-cost': hikariThreeYearPage,
   'au-hikari-price-2027': auPriceRevisionPage,
   'hikari-cancel-fee': hikariCancelFeePage,
   'stock-fee-calculator': stockFeePage,
   'flets-hikari-cashback': fletsCashbackPage,
+  'hikari-moving': hikariMovingPage,
+  'kodomo-nisa-2027': kodomoNisaPage,
 };
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

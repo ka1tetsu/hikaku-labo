@@ -61,6 +61,8 @@ export const PAGE_IDS = Object.freeze({
   '/guides/hikari-cancel-fee/': 'guide-hikari-cancel-fee',
   '/guides/stock-fee-calculator/': 'guide-stock-fee-calculator',
   '/guides/flets-hikari-cashback/': 'guide-flets-hikari-cashback',
+  '/guides/hikari-moving/': 'guide-hikari-moving',
+  '/guides/kodomo-nisa-2027/': 'guide-kodomo-nisa-2027',
   '/markets/': 'markets',
   '/markets/kankoju/companies/': 'markets-kankoju-companies',
   '/en/': 'en', '/en/systeme-io-vs-thinkific/': 'en-systeme-io-vs-thinkific',
