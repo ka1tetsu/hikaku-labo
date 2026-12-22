@@ -6,7 +6,7 @@ const FIXTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="234" height="60"
 export function qaRequestKind(raw, origin) {
   try {
     const url=new URL(raw);
-    if(url.origin===new URL(origin).origin&&url.pathname==='/api/track')return 'analytics';
+    if(url.origin===new URL(origin).origin&&(url.pathname==='/api/track'||url.pathname.startsWith('/_vercel/insights/')))return 'analytics';
     if(REFERRAL_DOMAINS.some(host=>url.hostname===host||url.hostname.endsWith('.'+host)))return 'affiliate';
   } catch { /* not a valid web request */ }
   return null;
