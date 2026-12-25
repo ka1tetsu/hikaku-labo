@@ -62,6 +62,8 @@ export default defineConfig({
         'markets': fileURLToPath(new URL('./markets/index.html', import.meta.url)),
         'markets-kankoju-2026-11-30': fileURLToPath(new URL('./markets/kankoju/2026-11-30/index.html', import.meta.url)),
         'markets-kankoju-companies': fileURLToPath(new URL('./markets/kankoju/companies/index.html', import.meta.url)),
+        'markets-kankoju-2026-12-07': fileURLToPath(new URL('./markets/kankoju/2026-12-07/index.html', import.meta.url)),
+        'markets-kankoju-2026-12-14': fileURLToPath(new URL('./markets/kankoju/2026-12-14/index.html', import.meta.url)),
       },
     },
   },
