@@ -28,5 +28,12 @@ test('NISA guide for minors follows the FSA figures and makes no promise of retu
 test('related guides link to the two new guides', () => {
   for (const slug of ['nisa-growth', 'nisa-howto', 'nisa-guide']) assert.ok(content(`guides/${slug}/index.html`).includes('href="/guides/kodomo-nisa-2027/"'), slug);
   for (const slug of ['hikari-switch', 'hikari-guide', 'hikari-single-guide', 'hikari-cancel-fee', 'hikari-3year-cost']) assert.ok(content(`guides/${slug}/index.html`).includes('href="/guides/hikari-moving/"'), slug);
-  assert.ok(content('guides/index.html').includes('ガイド37本'));
+  assert.ok(content('guides/index.html').includes('ガイド38本'));
+});
+
+test('NISA year-turn guide shows the Matsui cut-off dates and the FSA rule on restored room', () => {
+  const html = content('guides/nisa-2027-start/index.html');
+  for (const v of ['2026年12月28日（月）の取引分まで', '2026年12月29日（火）の取引分から', '現地2026年12月24日（木）', '翌年以降', '3,600,000円', '投資の勧誘を目的としたものではありません']) assert.ok(html.includes(v), v);
+  assert.ok(html.includes(FACTS.nisaYearTurn.matsuiUrl) && html.includes(FACTS.nisaYearTurn.fsaQaUrl));
+  for (const slug of ['nisa-growth', 'nisa-howto']) assert.ok(content(`guides/${slug}/index.html`).includes('href="/guides/nisa-2027-start/"'), slug);
 });

@@ -61,6 +61,7 @@ export default defineConfig({
         'guide-flets-hikari-cashback': fileURLToPath(new URL('./guides/flets-hikari-cashback/index.html', import.meta.url)),
         'guide-hikari-moving': fileURLToPath(new URL('./guides/hikari-moving/index.html', import.meta.url)),
         'guide-kodomo-nisa-2027': fileURLToPath(new URL('./guides/kodomo-nisa-2027/index.html', import.meta.url)),
+        'guide-nisa-2027-start': fileURLToPath(new URL('./guides/nisa-2027-start/index.html', import.meta.url)),
         'markets': fileURLToPath(new URL('./markets/index.html', import.meta.url)),
         'markets-kankoju-2026-11-30': fileURLToPath(new URL('./markets/kankoju/2026-11-30/index.html', import.meta.url)),
         'markets-kankoju-companies': fileURLToPath(new URL('./markets/kankoju/companies/index.html', import.meta.url)),
