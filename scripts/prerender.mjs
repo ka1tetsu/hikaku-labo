@@ -4,6 +4,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 import { execFileSync } from 'node:child_process';
 import { SITE_ORIGIN, siteOrigin } from '../src/shared/site.js';
+import { addSitemapLastmod } from './sitemap-lastmod.mjs';
 import { adsenseConfig, adsenseHeadSnippet, adsenseAdsTxtLine } from '../src/shared/adsenseConfig.js';
 
 // SITE_ORIGIN (e.g. https://example.jp) switches canonical / OGP / sitemap URLs to a custom domain.
@@ -63,6 +64,7 @@ ${scripts}
   const sitemap = await readFile(sitemapPath, 'utf8');
   const extra = STATIC_PAGES.map(page => `  <url><loc>${SITE}${page.path}</loc></url>`).join('\n');
   await writeFile(sitemapPath, sitemap.replace('</urlset>', extra + '\n</urlset>'));
+  await writeFile(sitemapPath, await addSitemapLastmod(await readFile(sitemapPath, 'utf8'), async path => readFile(new URL('../dist' + path + 'index.html', import.meta.url), 'utf8')));
 
   // AdSense: only when VITE_ADSENSE_PUBLISHER_ID is set at build time. Inject
   // the verification snippet into every built page head and publish the
