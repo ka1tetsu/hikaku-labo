@@ -91,6 +91,14 @@ export const FACTS = {
     matsuiRuleUrl: 'https://www.matsui.co.jp/nisa/kodomo-nisa/rule/',
     matsuiReservationFrom: '2026年10月1日',
   },
+  // 2026年→2027年のNISA枠の切り替わり（松井証券 2026-09-17 ニュースリリース）。2026-12-25 確認。
+  nisaYearTurn: {
+    checkedAt: '2026-12-25', matsuiUrl: 'https://www.matsui.co.jp/news/2026/detail_0917_01.html',
+    fsaQaUrl: 'https://www.fsa.go.jp/policy/nisa2/qa/nisa/index.html',
+    jpLast2026: '2026年12月28日（月）', jpFirst2027: '2026年12月29日（火）',
+    usLast2026: '2026年12月24日（木）', usFirst2027: '2026年12月28日（月）',
+    newAccountOrdersFrom: '12月28日（月）17時',
+  },
 };
 
 // ---------- calculations ----------
@@ -480,6 +488,39 @@ ${table('未成年者と18歳以上のNISA（金融庁の案内）', ['項目', 
   });
 }
 
+export const YEAR_TURN_UPDATED = '2026-12-25';
+
+export function nisaYearTurnPage() {
+  const t = FACTS.nisaYearTurn; const k = FACTS.kodomoNisa;
+  const body = `<h2>先に結論：2027年の枠は、受渡日が2027年になる取引から使える</h2>
+<p>NISAの年間投資枠（つみたて${yen(k.adultTsumitate)}・成長${yen(k.adultGrowth)}）は、買付けの受渡日がどの年になるかで、どちらの年の枠を使うかが決まります。日本株は約定の2営業日後が受渡日のため、年末の数日の取引から翌年の枠になります。</p>
+<p>松井証券の案内では、日本株は${t.jpLast2026}の取引分までが2026年の枠、${t.jpFirst2027}の取引分からが2027年の枠です。</p>
+<h2>年の切り替わり（松井証券の案内）</h2>
+${table('2026年の枠と2027年の枠の境目', ['商品', '2026年の枠', '2027年の枠'], [
+  ['日本株（現物）', `${t.jpLast2026}の取引分まで`, `${t.jpFirst2027}の取引分から`],
+  ['米国株（現物）', `現地${t.usLast2026}の取引分まで`, `現地${t.usFirst2027}の取引分から`],
+  ['投資信託', 'ファンドごとに違う', 'ファンドごとに違う'],
+])}
+<ul><li>投資信託は受渡日がファンドごとに違うため、境目の日もファンドによって変わります。各社の案内で、ファンドごとの受渡日を確かめてください。</li><li>松井証券で2027年に新しくNISA口座を作る場合、2027年の枠の積立設定と買い注文は${t.newAccountOrdersFrom}以降に出せます。</li><li>境目の日は証券会社や市場の休みで変わることがあります。ほかの証券会社は各社の案内で確認してください。</li></ul>
+<h2>売った分の枠は翌年に戻る</h2>
+<p>金融庁のQ&amp;Aでは、NISA口座の商品を売ると、その商品の簿価（買ったときの金額）の分だけ、非課税保有限度額（${yen(k.adultLifetime)}）の枠を翌年以降に使い直せるとしています。2026年に売った分は、2027年から使えます。同じ年のうちには戻りません。</p>
+<h2>1月に確かめること</h2>
+<ol><li><strong>積立の設定が2027年の枠で動くか。</strong>松井証券では、受渡日が2027年になる積立は2027年の枠を使います。増額の設定がある場合は、積立設定一覧の「次回予定日」が2027年の日付になっているかを確かめます。</li><li><strong>2027年の枠をどう配分するか。</strong>つみたて投資枠と成長投資枠を合わせて年${yen(k.adultTsumitate + k.adultGrowth)}までです。上限まで使う必要はありません。</li><li><strong>金融機関を変えるか。</strong>変える場合は、2027年の枠で1回でも買付けをする前に手続きを済ませます。その年の枠を使うと、その年のうちは変更できません。</li></ol>
+<p>枠の違いは<a href="/guides/nisa-growth/">成長投資枠とつみたて投資枠の違い</a>、口座の開き方は<a href="/guides/nisa-howto/">NISA口座の開設手順</a>にまとめています。投資信託や株式は元本が保証されず、値下がりすることがあります。</p>
+<div class="endcta"><h3>年末年始の取引日程を公式で確認</h3><p>枠の境目と積立の扱いは、各社の案内で確認してください。</p>${cta('matsui', '松井証券の公式サイト', { section: 'securities', placement: 'guide-nisa-year-end' })} ${cta('dmm-kabu', 'DMM 株の公式サイト', { section: 'securities', placement: 'guide-nisa-year-end' })}</div>`;
+  return page({
+    slug: 'nisa-2027-start', short: '2027年のNISA枠はいつから',
+    title: '2027年のNISA枠はいつから使える？日本株は12月29日の取引分から',
+    description: 'NISAの年間投資枠は受渡日の年で決まります。日本株・米国株・投資信託で2027年の枠が使える日、売った分の枠が戻る時期、1月に確かめる積立の設定を、松井証券と金融庁の案内で整理しました。',
+    eyebrow: 'NISA 2027', section: 'securities', icon: 'chart-bar', concierge: 'securities', updated: YEAR_TURN_UPDATED,
+    lead: '年末年始は、どの取引から2027年のNISA枠になるかが分かりにくい時期です。受渡日で決まる仕組みと、松井証券が案内している境目の日をまとめました。',
+    checked: `${t.checkedAt}に松井証券の案内（2026年9月17日）と金融庁のNISA特設ウェブサイトで確認しました。投資の勧誘を目的としたものではありません。`,
+    body,
+    sources: [['「NISA」の準備はお済みですか？～2026年→2027年～（松井証券）', t.matsuiUrl], ['NISAに関するQ&A（金融庁）', t.fsaQaUrl], ['NISAを知る（金融庁 NISA特設ウェブサイト）', k.fsaUrl]],
+    aside: SECURITIES_ASIDE,
+  });
+}
+
 export const PAGES = {
   'hikari-3year-cost': hikariThreeYearPage,
   'au-hikari-price-2027': auPriceRevisionPage,
@@ -488,6 +529,7 @@ export const PAGES = {
   'flets-hikari-cashback': fletsCashbackPage,
   'hikari-moving': hikariMovingPage,
   'kodomo-nisa-2027': kodomoNisaPage,
+  'nisa-2027-start': nisaYearTurnPage,
 };
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

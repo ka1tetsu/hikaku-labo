@@ -18,6 +18,7 @@ const MERCHANTS = {
   'flets-hikari-cashback': ['flets-hikari'],
   'hikari-moving': ['docomo-hikari', 'au-hikari', 'nuro-hikari'],
   'kodomo-nisa-2027': ['matsui'],
+  'nisa-2027-start': ['matsui', 'dmm-kabu'],
 };
 
 test('3-year totals match the official prices checked on 2026-12-11', () => {
