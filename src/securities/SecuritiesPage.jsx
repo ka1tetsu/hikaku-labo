@@ -55,6 +55,7 @@ function ServiceCard({ service, group }) {
       </div>
       <div className="sc-card-actions">
         <OfficialLink service={service} />
+        <a className="sc-detail-link" href={`/securities/${service.id}/`}>{service.name}の手数料・条件の詳細を見る →</a>
       </div>
       <a className="sc-source" href={service.sourceUrl} target="_blank" rel="noopener noreferrer">情報の確認元（公式） ↗</a>
     </article>
@@ -70,6 +71,8 @@ const MEDIA_CATEGORIES = [
       ['/guides/stock-beginner/', '株式投資の始め方', '口座開設の手順、特定口座と一般口座、NISAとの関係。'],
       ['/guides/securities-fees/', '証券口座の手数料と取扱商品の比べ方', '為替手数料、信託報酬、取扱商品の確認ポイント。'],
       ['/guides/dividend-tax/', '配当金の税金と確定申告', '源泉徴収、申告不要制度、配当控除、損益通算の制度。'],
+      ['/guides/stock-tax-loss/', '株式の譲渡損失と繰越控除', '損益通算できる範囲と、翌年以後3年間の繰越の要件。'],
+      ['/guides/tax-return-securities/', '証券・FXの確定申告の手順', '年間取引報告書、口座の区分、申告期間とe-Taxの流れ。'],
       ['/guides/securities-campaign/', '証券口座キャンペーンの確認ポイント', '対象・条件・期限・受取方法の読み方。'],
     ],
   },
@@ -79,6 +82,7 @@ const MEDIA_CATEGORIES = [
       ['/guides/fx-guide/', 'FX口座の選び方', 'スプレッド、最小取引単位、手数料、ロスカットの水準。'],
       ['/guides/fx-beginner/', 'FXの始め方', '口座開設の手順、必要書類、証拠金の仕組み。'],
       ['/guides/fx-spread/', 'FXのスプレッドの見方・比べ方', '原則固定の時間帯と、拡大する条件の確認ポイント。'],
+      ['/guides/fx-deposit/', 'FXの入出金と手数料の確認ポイント', '入金方法と反映時間、出金の手数料と条件。'],
       ['/guides/fx-tax/', 'FXの税金と確定申告', '申告分離課税、損益通算、損失の繰越控除の制度。'],
     ],
   },
@@ -95,7 +99,9 @@ const MEDIA_CATEGORIES = [
       ['/guides/nisa-guide/', '新NISAの証券口座の選び方', '手数料無料の範囲、取扱商品、積立額の決め方。'],
       ['/guides/nisa-growth/', 'NISA成長投資枠とつみたて投資枠の違い', '年間投資枠、対象商品、非課税保有限度額。'],
       ['/guides/nisa-howto/', 'NISA口座の開設手順と金融機関の選び方', '1人1口座、金融機関の変更手続き。'],
+      ['/guides/nisa-year-end/', 'NISA枠の確認ポイント', '年間投資枠の残り、未使用枠の扱い、金融機関変更の期限。'],
       ['/guides/dividend-tax/', '配当金の税金と確定申告', '課税方式の選択肢と配当控除。'],
+      ['/guides/tax-return-securities/', '証券・FXの確定申告の手順', '年間取引報告書と口座の区分、申告期間。'],
     ],
   },
   {
