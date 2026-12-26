@@ -9,7 +9,8 @@ import TravelPage from './travel/TravelPage.jsx';
 import HotelDetailPage from './travel/HotelDetailPage.jsx';
 import ComparePage from './compare/ComparePage.jsx';
 import ServicesPage from './services/ServicesPage.jsx';
-import { CardServicePage, HikariAreaPage, HikariServicePage, SimPairPage, SimServicePage } from './services/StaticPages.jsx';
+import { CardServicePage, HikariAreaPage, HikariServicePage, SecuritiesServicePage, SimPairPage, SimServicePage } from './services/StaticPages.jsx';
+import { SERVICES as SECURITIES_SERVICES } from './securities/catalog.js';
 import { AREA_PAGES, CARD_DETAIL_PAGES, HIKARI_DETAIL_PAGES, SIM_DETAIL_PAGES, SIM_PAIRS, areaLabel } from './services/pages.js';
 import { CARD_SERVICES, HIKARI_SERVICES, SIM_SERVICES } from './services/catalog.js';
 
@@ -77,6 +78,14 @@ export const STATIC_PAGES = [
     og: 'card',
     crumbs: [['/life/', '通信・お金の比較'], ['/card/', 'クレジットカード比較'], [page.path, cardName(page.id)]],
     element: () => <CardServicePage id={page.id} env={import.meta.env} />,
+  })),
+  ...SECURITIES_SERVICES.map(service => ({
+    path: `/securities/${service.id}/`,
+    title: `${service.name}の手数料・条件・申込前の確認点｜Vivlica`,
+    description: `${service.name}（${service.kind}）の手数料・取引条件・注意点を、公式確認済みの事実と出典つきで整理しました。リスク表示も併記します。`,
+    og: 'default',
+    crumbs: [['/securities/', '証券・FX比較'], [`/securities/${service.id}/`, service.name]],
+    element: () => <SecuritiesServicePage id={service.id} env={import.meta.env} />,
   })),
 ];
 

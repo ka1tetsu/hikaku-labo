@@ -8,6 +8,7 @@ import { detailValue, priceRecheckRequired } from './freshness.js';
 import { rankHikari, simPlanFor } from './score.js';
 import { serviceLink } from './affiliate.js';
 import { AREA_PAGES, CARD_DETAIL_PAGES, HIKARI_DETAIL_PAGES, SIM_DETAIL_PAGES, SIM_PAIRS, areaLabel } from './pages.js';
+import { GROUPS as SECURITIES_GROUPS, SERVICES as SECURITIES_SERVICES } from '../securities/catalog.js';
 
 const yen = n => n.toLocaleString('ja-JP') + '円';
 const USAGES = [['3', '〜3GB'], ['10', '〜10GB'], ['30', '〜30GB'], ['unlimited', '無制限・大容量']];
@@ -23,7 +24,7 @@ function Cta({ service, env, placement, section = 'life' }) {
     {service.name}の公式サイト ↗{link.sponsored && <em className="sv-pr">PR</em>}</a>;
 }
 
-function Shell({ crumbs, kicker, title, lead, children, checkedAt }) {
+function Shell({ crumbs, kicker, title, lead, children, checkedAt, prNote }) {
   return <div className="sv-page">
     <SiteHeader active="life" />
     <main id="main-content">
@@ -31,6 +32,7 @@ function Shell({ crumbs, kicker, title, lead, children, checkedAt }) {
         <nav className="sv-crumbs" aria-label="パンくずリスト">{crumbs.map(([href, label], i) => <span key={href}>{i > 0 && ' › '}<a href={href}>{label}</a></span>)}</nav>
         <span className="sv-kicker">✳ {kicker}</span>
         <h1>{title}</h1>
+        {prNote && <p className="sv-note">{prNote}</p>}
         <p>{lead}</p>
         <p className="sv-checked">情報の確認日：{checkedAt ?? CHECKED_AT}（公式サイト・公式発表をもとに編集部が確認）</p>
       </div></section>
@@ -295,3 +297,67 @@ export function CardServicePage({ id, env = {} }) {
   </Shell>;
 }
 
+
+// Securities detail pages (E22). Content is limited to the checked catalog
+// facts for each program; no recommendation or return claim is added.
+const SECURITIES_RELATED_GUIDES = {
+  'dmm-kabu': [['/guides/stock-guide/', '株式口座の選び方'], ['/guides/stock-beginner/', '株式投資の始め方'], ['/guides/securities-fees/', '証券口座の手数料と取扱商品の比べ方'], ['/guides/nisa-growth/', 'NISA成長投資枠とつみたて投資枠の違い'], ['/guides/tax-return-securities/', '証券・FXの確定申告の手順']],
+  matsui: [['/guides/stock-guide/', '株式口座の選び方'], ['/guides/nisa-howto/', 'NISA口座の開設手順と金融機関の選び方'], ['/guides/securities-fees/', '証券口座の手数料と取扱商品の比べ方'], ['/guides/nisa-year-end/', 'NISA枠の確認ポイント'], ['/guides/stock-tax-loss/', '株式の譲渡損失と繰越控除']],
+  'dmm-fx': [['/guides/fx-guide/', 'FX口座の選び方'], ['/guides/fx-beginner/', 'FXの始め方'], ['/guides/fx-spread/', 'FXのスプレッドの見方・比べ方'], ['/guides/fx-deposit/', 'FXの入出金と手数料の確認ポイント'], ['/guides/fx-tax/', 'FXの税金と確定申告']],
+  'dmm-cfd': [['/guides/cfd-guide/', 'CFDとは'], ['/guides/fx-tax/', 'FX・CFDの税金と確定申告'], ['/guides/fx-deposit/', 'FXの入出金と手数料の確認ポイント'], ['/guides/fx-guide/', 'FX口座の選び方']],
+};
+
+export function SecuritiesServicePage({ id, env = {} }) {
+  const s = SECURITIES_SERVICES.find(x => x.id === id);
+  const group = SECURITIES_GROUPS.find(g => g.id === s.group);
+  const others = SECURITIES_SERVICES.filter(x => x.id !== id);
+  const guides = SECURITIES_RELATED_GUIDES[id] || [];
+  return <Shell crumbs={[['/', 'Vivlica'], ['/securities/', '証券・FX比較'], [`/securities/${id}/`, s.name]]}
+    kicker="SECURITIES DETAIL" title={`${s.name}の手数料・条件・申込前の確認点`}
+    lead={s.summary} checkedAt={s.checkedAt}
+    prNote="PR（広告を含みます）：このページのリンクの一部は広告リンクです。経由して口座開設等が成立した場合、当サイトが報酬を受け取ることがあります。掲載内容の順番や評価に広告報酬は使用していません。">
+    <section className="sv-wrap sv-guide">
+      <h2>{s.name}の基本情報</h2>
+      <div className="sv-table-scroll"><table className="sv-table">
+        <tbody>
+          <tr><th scope="row">運営会社</th><td>{s.operator}</td></tr>
+          <tr><th scope="row">口座の種類</th><td>{s.kind}</td></tr>
+          <tr><th scope="row">条件が合う人の目安</th><td>{s.fit}</td></tr>
+        </tbody>
+      </table></div>
+      <p className="sv-note">{group.risk}</p>
+      <div className="sv-cta-row"><Cta service={s} env={env} placement="securities-detail" section="securities" /></div>
+    </section>
+    <section className="sv-wrap sv-guide">
+      <h2>手数料・取引条件（公式確認済みの事実）</h2>
+      <div className="sv-table-scroll"><table className="sv-table">
+        <tbody>{s.facts.map(fact => <tr key={fact.label}><th scope="row">{fact.label}</th><td>{fact.value}</td></tr>)}</tbody>
+      </table></div>
+      <p className="sv-note">掲載内容は{s.checkedAt}時点で公式ページを確認したものです。手数料・スプレッド・取扱銘柄は変更されることがあるため、申込前に公式サイトで最新情報を確認してください。</p>
+      <div className="sv-cta-row"><Cta service={s} env={env} placement="securities-detail-mid" section="securities" /></div>
+    </section>
+    <section className="sv-wrap sv-guide">
+      <h2>申込前に確認する手順</h2>
+      <ol>
+        <li>公式サイトで申込条件（年齢など）と、必要な本人確認書類を確認する。</li>
+        <li>手数料・スプレッド・取扱範囲が、自分の取引のしかたに合うかを確認する。</li>
+        <li>リスク説明（契約締結前交付書面など）を読み、損失が出る場合の範囲を理解する。</li>
+        <li>入出金の方法と手数料、出金できる金額の条件を確認する。</li>
+        <li>条件に納得した場合に、公式サイトから申し込む。</li>
+      </ol>
+    </section>
+    <section className="sv-wrap sv-guide">
+      <h2>注意点</h2>
+      <ul>{s.cautions.map(c => <li key={c}>{c}</li>)}</ul>
+      <p className="sv-note">{group.risk}元本や収益が保証された商品ではありません。</p>
+      <p className="sv-note">出典：<a href={s.sourceUrl} target="_blank" rel="noopener noreferrer">情報の確認元（公式） ↗</a>（確認日はページ上部に記載）</p>
+      <div className="sv-cta-row"><Cta service={s} env={env} placement="securities-detail-bottom" section="securities" /></div>
+    </section>
+    <section className="sv-wrap sv-related">
+      <h2>比較・関連ガイド</h2>
+      <div><a href="/securities/"><strong>証券口座・FX口座を並べて比べる →</strong><span>株式・NISA口座とFX・CFDを分けて、手数料と条件を比較</span></a>
+        {guides.map(([href, label]) => <a key={href} href={href}><strong>{label} →</strong><span>制度・手順・条件の読み方</span></a>)}
+        {others.map(x => <a key={x.id} href={`/securities/${x.id}/`}><strong>{x.name}の手数料・条件 →</strong><span>{x.kind}</span></a>)}</div>
+    </section>
+  </Shell>;
+}
