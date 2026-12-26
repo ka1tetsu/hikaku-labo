@@ -295,8 +295,9 @@ test('detail pages show the entry\'s own checkedAt, not the site-wide date (E14)
   // Shell renders the per-entry date when given, falling back to CHECKED_AT for
   // pages that aggregate several services (pair / area pages).
   assert.ok(source.includes('checkedAt ?? CHECKED_AT'), 'Shell falls back to CHECKED_AT');
-  // Each of the three detail page components passes its own entry date.
-  assert.equal((source.match(/checkedAt=\{s\.checkedAt\}/g) || []).length, 3, 'SIM/Hikari/Card detail pages pass s.checkedAt');
+  // Each detail page component passes its own entry date (SIM/Hikari/Card,
+  // plus the securities detail pages added in E22).
+  assert.equal((source.match(/checkedAt=\{s\.checkedAt\}/g) || []).length, 4, 'SIM/Hikari/Card/Securities detail pages pass s.checkedAt');
   // 2026-12-01 改定組の確認日はエントリに保持されていること。checkedAt を持たない
   // エントリ（カード6件・eo光／コミュファ光）は Shell のフォールバックで全体の
   // CHECKED_AT が表示されるため、ここでは定義済みのものだけ形式を検証する。
